@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked Lists — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html" class="active">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html">Trees</a>
+  <a href="../05 - Graphs/Graphs.html">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">Linked Lists</div>
+    <a href="#intro"><span class="dot"></span>What is a Linked List?</a>
+    <a href="#singly"><span class="dot"></span>Singly Linked List</a>
+    <a href="#doubly"><span class="dot"></span>Doubly Linked List</a>
+    <a href="#loop-detection"><span class="dot"></span>Loop Detection (Floyd's)</a>
+    <a href="#bitonic-sort"><span class="dot"></span>Sort Bitonic DLL</a>
+    <a href="#segregate"><span class="dot"></span>Segregate Even &amp; Odd</a>
+    <a href="#merge-sort"><span class="dot"></span>Merge Sort DLL</a>
+    <a href="#practice"><span class="dot"></span>Practice</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 2 — Data Structures</div>
+    <h1>Linked <span>Lists</span></h1>
+    <p>The most fundamental pointer-based data structure. Master it and every other DS becomes easy.</p>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h2>What is a Linked List?</h2>
+    <div class="callout orange">
+      <div class="icon">🚂</div>
+      <div class="content">
+        <strong>Real-Life Analogy: A Train</strong>
+        <p>Imagine a train where each bogie (compartment) holds passengers AND has a hook pointing to the next bogie. The last bogie points to nothing (null). To visit passenger 5, you MUST start from bogie 1 and follow the hooks one by one. Unlike an array (where you can jump to seat 5 directly), a linked list requires sequential traversal.</p>
+      </div>
+    </div>
+
+    <h3>Array vs Linked List — The Key Difference</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Array</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Elements stored in <strong>contiguous memory</strong>. Like reserved seats in a cinema hall — all in one block.</p>
+        <div class="diagram" style="margin-top:12px; padding:14px;">
+          <div class="node-row" style="gap:0;">
+            <div style="text-align:center;"><div class="node-box green">10</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">1000</div></div>
+            <div style="width:0;border-right:2px solid var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box green">20</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">1004</div></div>
+            <div style="width:0;border-right:2px solid var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box green">30</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">1008</div></div>
+          </div>
+          <p style="color:var(--text3);font-size:0.75rem;margin-top:8px;">Consecutive memory addresses</p>
+        </div>
+        <div style="margin-top:10px; font-size:0.82rem;">
+          <span style="color:var(--green);">✅ O(1) random access</span><br>
+          <span style="color:var(--red);">❌ Fixed size, expensive insert/delete</span>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Linked List</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Elements stored <strong>anywhere in memory</strong>, connected by pointers. Like taxi stands across a city — scattered but connected by GPS directions.</p>
+        <div class="diagram" style="margin-top:12px; padding:14px;">
+          <div class="node-row">
+            <div style="background:var(--card2);border:1px solid var(--blue);border-radius:6px;padding:6px 10px;font-size:0.78rem;text-align:center;"><span style="color:var(--cyan);">10</span><br><span style="color:var(--text3);font-size:0.7rem;">→2500</span></div>
+            <div class="arrow" style="font-size:1rem;">→</div>
+            <div style="background:var(--card2);border:1px solid var(--blue);border-radius:6px;padding:6px 10px;font-size:0.78rem;text-align:center;"><span style="color:var(--cyan);">20</span><br><span style="color:var(--text3);font-size:0.7rem;">→8100</span></div>
+            <div class="arrow" style="font-size:1rem;">→</div>
+            <div style="background:var(--card2);border:1px solid var(--blue);border-radius:6px;padding:6px 10px;font-size:0.78rem;text-align:center;"><span style="color:var(--cyan);">30</span><br><span style="color:var(--text3);font-size:0.7rem;">null</span></div>
+          </div>
+          <p style="color:var(--text3);font-size:0.75rem;margin-top:8px;">Scattered memory, linked by pointers</p>
+        </div>
+        <div style="margin-top:10px; font-size:0.82rem;">
+          <span style="color:var(--green);">✅ Dynamic size, O(1) insert/delete at known position</span><br>
+          <span style="color:var(--red);">❌ O(n) access, extra memory for pointers</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SINGLY LINKED LIST -->
+  <section id="singly">
+    <h2>Singly Linked List</h2>
+    <p>Each node has <strong>two parts</strong>: the data it holds, and a pointer (<code>next</code>) to the next node.</p>
+
+    <div class="diagram">
+      <div class="diagram-title">Node Structure</div>
+      <div style="display:flex; gap:0; align-items:stretch; max-width:300px;">
+        <div style="background:rgba(59,158,255,0.1);border:2px solid var(--blue);border-radius:8px 0 0 8px;padding:14px 20px;text-align:center;min-width:80px;">
+          <div style="color:var(--text3);font-size:0.7rem;margin-bottom:4px;">DATA</div>
+          <div style="color:var(--cyan);font-weight:700;font-size:1.1rem;">42</div>
+        </div>
+        <div style="background:rgba(255,123,44,0.1);border:2px solid var(--orange);border-top:2px solid var(--orange);border-left:none;border-radius:0 8px 8px 0;padding:14px 20px;text-align:center;min-width:90px;">
+          <div style="color:var(--text3);font-size:0.7rem;margin-bottom:4px;">NEXT</div>
+          <div style="color:var(--orange);font-weight:700;font-size:0.9rem;">→ Node</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Building a Singly Linked List from Scratch</h3>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Singly Linked List</div></div>
+      <pre><span class="kw">import</span> java.util.*;
+
+<span class="cmt">// ── Step 1: Define the Node class ──</span>
+<span class="kw">class</span> <span class="cl">Node</span> {
+    <span class="tp">int</span>  data;  <span class="cmt">// The value stored in this node</span>
+    <span class="cl">Node</span> next;  <span class="cmt">// Pointer to next node (null if last)</span>
+    
+    <span class="cl">Node</span>(<span class="tp">int</span> data) {
+        <span class="kw">this</span>.data = data;
+        <span class="kw">this</span>.next = <span class="kw">null</span>;  <span class="cmt">// new nodes point to nothing</span>
+    }
+}
+
+<span class="kw">class</span> <span class="cl">SinglyLinkedList</span> {
+    <span class="cl">Node</span> head = <span class="kw">null</span>;  <span class="cmt">// Start of the list</span>
+    
+    <span class="cmt">// ── Insert at END ──</span>
+    <span class="kw">void</span> <span class="fn">insertEnd</span>(<span class="tp">int</span> val) {
+        <span class="cl">Node</span> newNode = <span class="kw">new</span> <span class="cl">Node</span>(val);
+        <span class="kw">if</span> (head == <span class="kw">null</span>) {       <span class="cmt">// list is empty</span>
+            head = newNode;
+            <span class="kw">return</span>;
+        }
+        <span class="cl">Node</span> curr = head;
+        <span class="kw">while</span> (curr.next != <span class="kw">null</span>) { <span class="cmt">// walk to last node</span>
+            curr = curr.next;
+        }
+        curr.next = newNode;         <span class="cmt">// attach new node at end</span>
+    }
+    
+    <span class="cmt">// ── Insert at BEGINNING ──</span>
+    <span class="kw">void</span> <span class="fn">insertFront</span>(<span class="tp">int</span> val) {
+        <span class="cl">Node</span> newNode = <span class="kw">new</span> <span class="cl">Node</span>(val);
+        newNode.next = head;  <span class="cmt">// new node points to old head</span>
+        head = newNode;        <span class="cmt">// new node becomes head</span>
+    }
+    
+    <span class="cmt">// ── Delete a value ──</span>
+    <span class="kw">void</span> <span class="fn">delete</span>(<span class="tp">int</span> val) {
+        <span class="kw">if</span> (head == <span class="kw">null</span>) <span class="kw">return</span>;
+        <span class="kw">if</span> (head.data == val) {
+            head = head.next;  <span class="cmt">// remove head</span>
+            <span class="kw">return</span>;
+        }
+        <span class="cl">Node</span> curr = head;
+        <span class="kw">while</span> (curr.next != <span class="kw">null</span> &amp;&amp; curr.next.data != val) {
+            curr = curr.next;
+        }
+        <span class="kw">if</span> (curr.next != <span class="kw">null</span>) {
+            curr.next = curr.next.next; <span class="cmt">// skip the node</span>
+        }
+    }
+    
+    <span class="cmt">// ── Display the list ──</span>
+    <span class="kw">void</span> <span class="fn">display</span>() {
+        <span class="cl">Node</span> curr = head;
+        <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+            System.out.<span class="fn">print</span>(curr.data + <span class="str">"-->"</span>);
+            curr = curr.next;
+        }
+        System.out.<span class="fn">println</span>(<span class="str">"null"</span>);
+    }
+    
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="cl">SinglyLinkedList</span> list = <span class="kw">new</span> <span class="cl">SinglyLinkedList</span>();
+        list.<span class="fn">insertEnd</span>(<span class="num">10</span>);
+        list.<span class="fn">insertEnd</span>(<span class="num">20</span>);
+        list.<span class="fn">insertEnd</span>(<span class="num">30</span>);
+        list.<span class="fn">insertFront</span>(<span class="num">5</span>);
+        list.<span class="fn">display</span>(); <span class="cmt">// 5-->10-->20-->30-->null</span>
+        list.<span class="fn">delete</span>(<span class="num">20</span>);
+        list.<span class="fn">display</span>(); <span class="cmt">// 5-->10-->30-->null</span>
+    }
+}</pre>
+    </div>
+
+    <div class="complexity">
+      <span class="badge time">Insert at front: O(1)</span>
+      <span class="badge time">Insert at end: O(n)</span>
+      <span class="badge time">Search: O(n)</span>
+      <span class="badge space">Space: O(n)</span>
+    </div>
+  </section>
+
+  <!-- DOUBLY LINKED LIST -->
+  <section id="doubly">
+    <h2>Doubly Linked List</h2>
+    <div class="callout purple">
+      <div class="icon">⬅️➡️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: A Two-Way Road</strong>
+        <p>A doubly linked list is like a two-way road — you can travel forward OR backward. Each node has TWO pointers: <code>next</code> (forward) and <code>prev</code> (backward). Imagine a music playlist where you can go to the next song AND the previous song.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Doubly Linked List Node</div>
+      <div class="node-row" style="align-items:center;">
+        <div style="color:var(--text3);font-size:0.85rem;">null</div>
+        <div class="arrow">←</div>
+        <div style="display:flex; border:2px solid var(--blue);border-radius:8px;overflow:hidden;">
+          <div style="background:rgba(255,123,44,0.1);border-right:1px solid var(--border);padding:10px 14px;text-align:center;"><div style="color:var(--text3);font-size:0.65rem;">PREV</div><div style="color:var(--orange);font-weight:700;">←</div></div>
+          <div style="background:rgba(59,158,255,0.1);border-right:1px solid var(--border);padding:10px 16px;text-align:center;"><div style="color:var(--text3);font-size:0.65rem;">DATA</div><div style="color:var(--cyan);font-weight:700;font-size:1.1rem;">25</div></div>
+          <div style="background:rgba(0,232,150,0.1);padding:10px 14px;text-align:center;"><div style="color:var(--text3);font-size:0.65rem;">NEXT</div><div style="color:var(--green);font-weight:700;">→</div></div>
+        </div>
+        <div class="arrow">→</div>
+        <div style="color:var(--text3);font-size:0.85rem;">next node</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Doubly Linked List</div></div>
+      <pre><span class="kw">class</span> <span class="cl">DLLNode</span> {
+    <span class="tp">int</span>     data;
+    <span class="cl">DLLNode</span> next;
+    <span class="cl">DLLNode</span> prev;  <span class="cmt">// ← extra pointer going back</span>
+    
+    <span class="cl">DLLNode</span>(<span class="tp">int</span> data) {
+        <span class="kw">this</span>.data = data;
+        <span class="kw">this</span>.next = <span class="kw">null</span>;
+        <span class="kw">this</span>.prev = <span class="kw">null</span>;
+    }
+}
+
+<span class="kw">class</span> <span class="cl">DoublyLinkedList</span> {
+    <span class="cl">DLLNode</span> head = <span class="kw">null</span>;
+    
+    <span class="kw">void</span> <span class="fn">insertEnd</span>(<span class="tp">int</span> val) {
+        <span class="cl">DLLNode</span> newNode = <span class="kw">new</span> <span class="cl">DLLNode</span>(val);
+        <span class="kw">if</span> (head == <span class="kw">null</span>) { head = newNode; <span class="kw">return</span>; }
+        <span class="cl">DLLNode</span> curr = head;
+        <span class="kw">while</span> (curr.next != <span class="kw">null</span>) curr = curr.next;
+        curr.next = newNode;
+        newNode.prev = curr;  <span class="cmt">// ← link backward too</span>
+    }
+    
+    <span class="kw">void</span> <span class="fn">displayForward</span>() {
+        <span class="cl">DLLNode</span> curr = head;
+        System.out.<span class="fn">print</span>(<span class="str">"Forward:  null ← "</span>);
+        <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+            System.out.<span class="fn">print</span>(curr.data + <span class="str">" ⇄ "</span>);
+            curr = curr.next;
+        }
+        System.out.<span class="fn">println</span>(<span class="str">"null"</span>);
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- LOOP DETECTION -->
+  <section id="loop-detection">
+    <h2>Loop Detection — Floyd's Tortoise &amp; Hare</h2>
+    <div class="callout orange">
+      <div class="icon">🐢🐇</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Running on a Circular Track</strong>
+        <p>Imagine two runners on a track — a tortoise (slow) and a hare (fast). If the track has a loop (circular), the fast runner will eventually lap the slow one and they'll meet! If the track is straight, the fast runner just reaches the end. This is Floyd's Algorithm.</p>
+      </div>
+    </div>
+
+    <h3>The Algorithm Step by Step</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Initialize two pointers</strong>
+          <p>Start both <code>slow</code> and <code>fast</code> at the head of the list.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Move at different speeds</strong>
+          <p><code>slow</code> moves 1 step at a time. <code>fast</code> moves 2 steps at a time.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Check for meeting</strong>
+          <p>If they ever point to the same node → <strong>Loop detected!</strong> If <code>fast</code> reaches null → No loop.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Linked List WITH a Loop</div>
+      <div class="node-row" style="align-items:center; flex-wrap:nowrap; gap:0;">
+        <div style="text-align:center;"><div class="node-box">1</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">head</div></div>
+        <div class="arrow">→</div>
+        <div class="node-box">2</div>
+        <div class="arrow">→</div>
+        <div style="text-align:center;"><div class="node-box orange">3</div><div style="color:var(--orange);font-size:0.7rem;margin-top:4px;">loop start</div></div>
+        <div class="arrow">→</div>
+        <div class="node-box">4</div>
+        <div class="arrow">→</div>
+        <div class="node-box">5</div>
+        <div class="arrow" style="color:var(--orange);">↩ (→3)</div>
+      </div>
+      <p style="color:var(--text3);font-size:0.8rem;margin-top:12px;">Node 5's next points back to Node 3 — creating a cycle!</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Floyd's Loop Detection</div></div>
+      <pre><span class="kw">static boolean</span> <span class="fn">detectLoop</span>(<span class="cl">Node</span> head) {
+    <span class="cl">Node</span> slow = head;   <span class="cmt">// 🐢 moves 1 step</span>
+    <span class="cl">Node</span> fast = head;   <span class="cmt">// 🐇 moves 2 steps</    
+    
+    <span class="kw">while</span> (fast != <span class="kw">null</span> &amp;&amp; fast.next != <span class="kw">null</span>) {
+        slow = slow.next;        <span class="cmt">// move slow 1 step</span>
+        fast = fast.next.next;   <span class="cmt">// move fast 2 steps</span>
+        
+        <span class="kw">if</span> (slow == fast) {      <span class="cmt">// they met! loop exists</span>
+            <span class="kw">return true</span>;
+        }
+    }
+    <span class="kw">return false</span>;  <span class="cmt">// fast reached end, no loop</span>
+}
+
+<span class="cmt">// Why does fast != null && fast.next != null matter?</span>
+<span class="cmt">// fast moves 2 steps, so we check both fast AND fast.next</span>
+<span class="cmt">// to avoid NullPointerException.</span></pre>
+    </div>
+
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+
+    <div class="callout blue">
+      <div class="icon">🧮</div>
+      <div class="content">
+        <strong>Why does it work mathematically?</strong>
+        <p>If a loop of length <em>L</em> exists, the fast pointer gains 1 step on slow every iteration. So after at most <em>L</em> iterations inside the loop, fast will catch slow. This is why it's guaranteed to meet in O(N).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BITONIC SORT -->
+  <section id="bitonic-sort">
+    <h2>Sort the Bitonic Doubly Linked List</h2>
+    <div class="callout green">
+      <div class="icon">🏔️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Mountain Shape Numbers</strong>
+        <p>A bitonic list is shaped like a mountain: numbers go up then come down. Like daily temperatures: 20°→25°→30°→28°→22°. Our job is to sort this efficiently using the fact that we already have two sorted halves (ascending and descending).</p>
+      </div>
+    </div>
+
+    <h3>Key Insight</h3>
+    <p>A bitonic DLL = <strong>increasing part</strong> + <strong>decreasing part</strong>. We can:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Find the split point</strong><p>Where the list stops increasing and starts decreasing.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Reverse the decreasing part</strong><p>Now we have two sorted (ascending) sublists.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Merge the two sorted lists</strong><p>Like merge sort's merge step — compare front pointers and pick smaller.</p></div></div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: 1 → 4 → 8 → 7 → 3 (bitonic)</div>
+      <div style="margin-bottom:12px;">
+        <div class="node-row" style="margin-bottom:8px;">
+          <div class="node-box green">1</div><div class="arrow">→</div>
+          <div class="node-box green">4</div><div class="arrow">→</div>
+          <div class="node-box green">8</div><div class="arrow">→</div>
+          <div class="node-box orange">7</div><div class="arrow">→</div>
+          <div class="node-box orange">3</div>
+          <span style="margin-left:16px;color:var(--text3);font-size:0.8rem;">Original</span>
+        </div>
+        <div style="color:var(--text3);font-size:0.8rem;margin-bottom:8px;">↓ Split → Reverse decreasing part</div>
+        <div class="node-row" style="margin-bottom:8px;">
+          <div class="node-box green">1</div><div class="arrow">→</div>
+          <div class="node-box green">4</div><div class="arrow">→</div>
+          <div class="node-box green">8</div>
+          <span style="margin:0 16px;color:var(--text3);">+</span>
+          <div class="node-box orange">3</div><div class="arrow">→</div>
+          <div class="node-box orange">7</div>
+        </div>
+        <div style="color:var(--text3);font-size:0.8rem;margin-bottom:8px;">↓ Merge both sorted lists</div>
+        <div class="node-row">
+          <div class="node-box">1</div><div class="arrow">→</div>
+          <div class="node-box">3</div><div class="arrow">→</div>
+          <div class="node-box">4</div><div class="arrow">→</div>
+          <div class="node-box">7</div><div class="arrow">→</div>
+          <div class="node-box">8</div>
+          <span style="margin-left:16px;color:var(--green);font-size:0.8rem;">✅ Sorted!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Bitonic DLL Sort (Merge-Based)</div></div>
+      <pre><span class="kw">public static</span> <span class="cl">Node</span> <span class="fn">reverse</span>(<span class="cl">Node</span> head) {
+    <span class="cl">Node</span> temp = <span class="kw">null</span>;
+    <span class="cl">Node</span> current = head;
+    <span class="kw">while</span> (current != <span class="kw">null</span>) {
+        temp = current.prev;
+        current.prev = current.next;  <span class="cmt">// swap prev and next</span>
+        current.next = temp;
+        current = current.prev;
+    }
+    <span class="kw">return</span> temp != <span class="kw">null</span> ? temp.prev : head;
+}
+
+<span class="kw">public static</span> <span class="cl">Node</span> <span class="fn">mergeSortedLists</span>(<span class="cl">Node</span> a, <span class="cl">Node</span> b) {
+    <span class="kw">if</span> (a == <span class="kw">null</span>) <span class="kw">return</span> b;
+    <span class="kw">if</span> (b == <span class="kw">null</span>) <span class="kw">return</span> a;
+    
+    <span class="cl">Node</span> dummy = <span class="kw">new</span> <span class="cl">Node</span>(<span class="num">0</span>);  <span class="cmt">// placeholder head</span>
+    <span class="cl">Node</span> curr = dummy;
+    
+    <span class="kw">while</span> (a != <span class="kw">null</span> &amp;&amp; b != <span class="kw">null</span>) {
+        <span class="kw">if</span> (a.data &lt;= b.data) {
+            curr.next = a; a.prev = curr; a = a.next;
+        } <span class="kw">else</span> {
+            curr.next = b; b.prev = curr; b = b.next;
+        }
+        curr = curr.next;
+    }
+    <span class="cmt">// Attach remaining nodes</span>
+    <span class="kw">if</span> (a != <span class="kw">null</span>) { curr.next = a; a.prev = curr; }
+    <span class="kw">else if</span> (b != <span class="kw">null</span>) { curr.next = b; b.prev = curr; }
+    
+    <span class="kw">return</span> dummy.next;
+}
+
+<span class="kw">public static</span> <span class="cl">Node</span> <span class="fn">sortBitonic</span>(<span class="cl">Node</span> head) {
+    <span class="kw">if</span> (head == <span class="kw">null</span> || head.next == <span class="kw">null</span>) <span class="kw">return</span> head;
+    
+    <span class="cmt">// Find where the list starts decreasing</span>
+    <span class="cl">Node</span> dec = head.next;
+    <span class="kw">while</span> (dec != <span class="kw">null</span> &amp;&amp; dec.next != <span class="kw">null</span> 
+           &amp;&amp; dec.data &lt;= dec.next.data) {
+        dec = dec.next;
+    }
+    <span class="cmt">// Split the list into two parts</span>
+    <span class="kw">if</span> (dec != <span class="kw">null</span>) { dec.prev.next = <span class="kw">null</span>; dec.prev = <span class="kw">null</span>; }
+    
+    dec = <span class="fn">reverse</span>(dec);          <span class="cmt">// reverse decreasing part</span>
+    <span class="kw">return</span> <span class="fn">mergeSortedLists</span>(head, dec); <span class="cmt">// merge both</span>
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+  </section>
+
+  <!-- SEGREGATE -->
+  <section id="segregate">
+    <h2>Segregate Even &amp; Odd Nodes</h2>
+    <div class="callout blue">
+      <div class="icon">🚗🚌</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Sorting a Parking Lot</strong>
+        <p>Imagine a parking lot where you must group all cars (even-numbered plates) together, then all buses (odd-numbered). You go through each vehicle once and add it to the appropriate group. At the end, connect the two groups.</p>
+      </div>
+    </div>
+
+    <h3>Algorithm</h3>
+    <p>Maintain <strong>4 pointers</strong>: even-start (<code>es</code>), even-end (<code>ee</code>), odd-start (<code>os</code>), odd-end (<code>oe</code>). Traverse once, build two sublists, then connect them.</p>
+
+    <div class="diagram">
+      <div class="diagram-title">Before → After</div>
+      <div style="margin-bottom:10px;">
+        <strong style="color:var(--text2);font-size:0.85rem;">Before:</strong>
+        <div class="node-row" style="margin-top:6px;">
+          <div class="node-box">1</div><div class="arrow">→</div>
+          <div class="node-box orange">2</div><div class="arrow">→</div>
+          <div class="node-box">3</div><div class="arrow">→</div>
+          <div class="node-box orange">4</div><div class="arrow">→</div>
+          <div class="node-box">5</div>
+        </div>
+      </div>
+      <div>
+        <strong style="color:var(--text2);font-size:0.85rem;">After (even first, then odd):</strong>
+        <div class="node-row" style="margin-top:6px;">
+          <div class="node-box orange">2</div><div class="arrow">→</div>
+          <div class="node-box orange">4</div><div class="arrow">→</div>
+          <div class="node-box">1</div><div class="arrow">→</div>
+          <div class="node-box">3</div><div class="arrow">→</div>
+          <div class="node-box">5</div><div class="arrow">→</div>
+          <div style="color:var(--text3);">null</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Segregate Even & Odd</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">segregate</span>() {
+    <span class="cl">Node</span> es=<span class="kw">null</span>, ee=<span class="kw">null</span>;  <span class="cmt">// even start, even end</span>
+    <span class="cl">Node</span> os=<span class="kw">null</span>, oe=<span class="kw">null</span>;  <span class="cmt">// odd start, odd end</span>
+    <span class="cl">Node</span> curr = head;
+    
+    <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+        <span class="kw">if</span> (curr.data % <span class="num">2</span> == <span class="num">0</span>) {       <span class="cmt">// even node</span>
+            <span class="kw">if</span> (es == <span class="kw">null</span>) es = ee = curr;
+            <span class="kw">else</span>             ee = ee.next = curr;
+        } <span class="kw">else</span> {                          <span class="cmt">// odd node</span>
+            <span class="kw">if</span> (os == <span class="kw">null</span>) os = oe = curr;
+            <span class="kw">else</span>             oe = oe.next = curr;
+        }
+        curr = curr.next;
+    }
+    
+    <span class="kw">if</span> (es == <span class="kw">null</span>) {  <span class="cmt">// no even nodes</span>
+        head = os;
+    } <span class="kw">else</span> {
+        head = es;         <span class="cmt">// even list is front</span>
+        ee.next = os;      <span class="cmt">// connect even end to odd start</span>
+        <span class="kw">if</span> (oe != <span class="kw">null</span>) oe.next = <span class="kw">null</span>; <span class="cmt">// terminate</span>
+    }
+}
+<span class="cmt">// ee = ee.next = curr is shorthand for:
+// ee.next = curr; ee = curr;</span></pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+  </section>
+
+  <!-- MERGE SORT DLL -->
+  <section id="merge-sort">
+    <h2>Merge Sort for Doubly Linked List</h2>
+    <div class="callout yellow">
+      <div class="icon">📖</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Sorting a Bookshelf</strong>
+        <p>Merge sort is like sorting a messy bookshelf by repeatedly splitting it in half, sorting each half, then merging them back. "Divide and Conquer" — split a big problem into smaller, manageable parts.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Merge Sort: Divide → Sort → Merge</div>
+      <div style="font-size:0.82rem;color:var(--text2);">
+        <div style="margin-bottom:6px;">Original:  <span style="color:var(--cyan);">4 → 2 → 8 → 1 → 5</span></div>
+        <div style="margin-bottom:6px;">Split:     <span style="color:var(--orange);">4 → 2 → 8</span>  +  <span style="color:var(--green);">1 → 5</span></div>
+        <div style="margin-bottom:6px;">Split:     <span style="color:var(--orange);">4 → 2</span>  +  <span style="color:var(--orange);">8</span>  +  <span style="color:var(--green);">1</span>  +  <span style="color:var(--green);">5</span></div>
+        <div style="margin-bottom:6px;">Merge:     <span style="color:var(--orange);">2 → 4</span>  +  <span style="color:var(--orange);">8</span>  +  <span style="color:var(--green);">1</span>  +  <span style="color:var(--green);">5</span></div>
+        <div style="margin-bottom:6px;">Merge:     <span style="color:var(--orange);">2 → 4 → 8</span>  +  <span style="color:var(--green);">1 → 5</span></div>
+        <div>Final:     <span style="color:var(--cyan);">1 → 2 → 4 → 5 → 8</span> ✅</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Merge Sort DLL</div></div>
+      <pre><span class="cmt">// Split list into two halves using slow/fast pointers</span>
+<span class="kw">static</span> <span class="cl">Node</span> <span class="fn">split</span>(<span class="cl">Node</span> head) {
+    <span class="cl">Node</span> fast = head, slow = head;
+    <span class="kw">while</span> (fast.next != <span class="kw">null</span> &amp;&amp; fast.next.next != <span class="kw">null</span>) {
+        fast = fast.next.next;  <span class="cmt">// 2x speed</span>
+        slow = slow.next;       <span class="cmt">// 1x speed</span>
+    }
+    <span class="cmt">// When fast reaches end, slow is at midpoint</span>
+    <span class="cl">Node</span> second = slow.next;
+    slow.next = <span class="kw">null</span>;  <span class="cmt">// cut the list at midpoint</span>
+    <span class="kw">return</span> second;
+}
+
+<span class="cmt">// Merge two sorted doubly linked lists</span>
+<span class="kw">static</span> <span class="cl">Node</span> <span class="fn">merge</span>(<span class="cl">Node</span> a, <span class="cl">Node</span> b) {
+    <span class="kw">if</span> (a == <span class="kw">null</span>) <span class="kw">return</span> b;
+    <span class="kw">if</span> (b == <span class="kw">null</span>) <span class="kw">return</span> a;
+    
+    <span class="kw">if</span> (a.data &lt;= b.data) {
+        a.next = <span class="fn">merge</span>(a.next, b);
+        a.next.prev = a;
+        a.prev = <span class="kw">null</span>;
+        <span class="kw">return</span> a;
+    } <span class="kw">else</span> {
+        b.next = <span class="fn">merge</span>(a, b.next);
+        b.next.prev = b;
+        b.prev = <span class="kw">null</span>;
+        <span class="kw">return</span> b;
+    }
+}
+
+<span class="cmt">// Main sort function — recursive</span>
+<span class="kw">static</span> <span class="cl">Node</span> <span class="fn">mergeSort</span>(<span class="cl">Node</span> head) {
+    <span class="kw">if</span> (head == <span class="kw">null</span> || head.next == <span class="kw">null</span>)
+        <span class="kw">return</span> head;  <span class="cmt">// base case: 0 or 1 node</span>
+    
+    <span class="cl">Node</span> second = <span class="fn">split</span>(head);    <span class="cmt">// divide</span>
+    head   = <span class="fn">mergeSort</span>(head);    <span class="cmt">// sort left</span>
+    second = <span class="fn">mergeSort</span>(second);  <span class="cmt">// sort right</span>
+    <span class="kw">return</span> <span class="fn">merge</span>(head, second);   <span class="cmt">// merge</span>
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N log N)</span>
+      <span class="badge space">Space: O(log N) — recursion stack</span>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice">
+    <h2>Practice Problems</h2>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 1</h4>
+      <p class="quiz-q">In Floyd's algorithm, if there is NO loop, what happens to the fast pointer?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">It meets slow pointer</button>
+        <button class="quiz-opt" data-correct="true">It reaches null (end of list)</button>
+        <button class="quiz-opt" data-correct="false">It goes back to head</button>
+        <button class="quiz-opt" data-correct="false">It throws an exception</button>
+      </div>
+      <div class="quiz-feedback" data-correct="If no loop exists, fast reaches null and we return false — no cycle detected." data-wrong="Without a loop, fast keeps moving forward and eventually hits null (end of list)."></div>
+    </div>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 2</h4>
+      <p class="quiz-q">What is the space complexity of Floyd's loop detection algorithm?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">O(n)</button>
+        <button class="quiz-opt" data-correct="true">O(1)</button>
+        <button class="quiz-opt" data-correct="false">O(log n)</button>
+        <button class="quiz-opt" data-correct="false">O(n²)</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Only 2 pointers (slow and fast) are used regardless of input size — constant space O(1)." data-wrong="Floyd's uses only 2 pointers — no extra data structures. That's O(1) space!"></div>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">💻</div>
+      <div class="content">
+        <strong>Coding Challenges</strong>
+        <p>1. Reverse a singly linked list.<br>
+        2. Find the middle element of a linked list (use slow/fast pointer!)<br>
+        3. Check if a linked list is a palindrome.<br>
+        4. Remove duplicates from a sorted linked list.<br>
+        5. Merge two sorted linked lists.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="../01 - Java Basics/Java Basics.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Java Basics</div></a>
+    <a href="../03 - Stacks and Queues/Stacks and Queues.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Stacks &amp; Queues</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>

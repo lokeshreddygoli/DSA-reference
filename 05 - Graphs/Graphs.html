@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphs — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html">Trees</a>
+  <a href="../05 - Graphs/Graphs.html" class="active">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">Graph Basics</div>
+    <a href="#intro"><span class="dot"></span>What is a Graph?</a>
+    <a href="#representation"><span class="dot"></span>Graph Representation</a>
+    <a href="#bfs"><span class="dot"></span>BFS</a>
+    <a href="#dfs"><span class="dot"></span>DFS</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="label">Shortest Path</div>
+    <a href="#dials"><span class="dot"></span>Dial's Algorithm</a>
+    <a href="#bellman"><span class="dot"></span>Bellman-Ford</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="label">Ordering</div>
+    <a href="#topological"><span class="dot"></span>Topological Sort (Kahn's)</a>
+    <a href="#practice"><span class="dot"></span>Practice</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 5 — Advanced Data Structures</div>
+    <h1>Graphs &amp;<br><span>Graph Algorithms</span></h1>
+    <p>The most powerful data structure — models social networks, maps, the internet, neural networks, and everything connected.</p>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h2>What is a Graph?</h2>
+    <div class="callout orange">
+      <div class="icon">🗺️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: City Road Network</strong>
+        <p>A graph is like a city's road map. Each <strong>intersection</strong> (node/vertex) connects to other intersections via <strong>roads</strong> (edges). Some roads are one-way (directed), some have tolls (weighted). Google Maps finds the shortest route using graph algorithms!</p>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>Real-World Graph Applications</h4>
+        <p style="color:var(--text2);font-size:0.87rem;line-height:2.1;">
+          🌐 <strong>Internet</strong> — websites linked to each other<br>
+          👥 <strong>Social media</strong> — friends/followers<br>
+          🗺️ <strong>Google Maps</strong> — road networks<br>
+          ✈️ <strong>Airlines</strong> — flight routes between cities<br>
+          💡 <strong>Electricity grids</strong> — power distribution<br>
+          🧬 <strong>Biology</strong> — protein interaction networks
+        </p>
+      </div>
+      <div class="card">
+        <h4>Graph Terminology</h4>
+        <p style="color:var(--text2);font-size:0.87rem;line-height:2.1;">
+          <strong style="color:var(--cyan);">Vertex/Node</strong> — a point in the graph<br>
+          <strong style="color:var(--cyan);">Edge</strong> — connection between two vertices<br>
+          <strong style="color:var(--cyan);">Directed</strong> — edges have direction (A→B)<br>
+          <strong style="color:var(--cyan);">Undirected</strong> — edges go both ways (A-B)<br>
+          <strong style="color:var(--cyan);">Weighted</strong> — edges have a cost/distance<br>
+          <strong style="color:var(--cyan);">Cycle</strong> — path that starts and ends at same vertex<br>
+          <strong style="color:var(--cyan);">DAG</strong> — Directed Acyclic Graph (no cycles)
+        </p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Types of Graphs</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:0.8rem;">
+        <div style="text-align:center;">
+          <pre style="font-family:'JetBrains Mono',monospace;color:var(--text2);background:transparent;padding:0;line-height:1.8;font-size:0.78rem;">
+  <span style="color:var(--cyan);">A</span> ——— <span style="color:var(--orange);">B</span>
+  |         |
+  <span style="color:var(--green);">C</span> ——— <span style="color:var(--purple);">D</span></pre>
+          <div style="color:var(--text3);">Undirected</div>
+        </div>
+        <div style="text-align:center;">
+          <pre style="font-family:'JetBrains Mono',monospace;color:var(--text2);background:transparent;padding:0;line-height:1.8;font-size:0.78rem;">
+  <span style="color:var(--cyan);">A</span> ——→ <span style="color:var(--orange);">B</span>
+  ↓         ↓
+  <span style="color:var(--green);">C</span> ——→ <span style="color:var(--purple);">D</span></pre>
+          <div style="color:var(--text3);">Directed</div>
+        </div>
+        <div style="text-align:center;">
+          <pre style="font-family:'JetBrains Mono',monospace;color:var(--text2);background:transparent;padding:0;line-height:1.8;font-size:0.78rem;">
+  <span style="color:var(--cyan);">A</span> —<span style="color:var(--yellow);">4</span>→ <span style="color:var(--orange);">B</span>
+  <span style="color:var(--yellow);">2</span>↓        ↓<span style="color:var(--yellow);">3</span>
+  <span style="color:var(--green);">C</span> —<span style="color:var(--yellow);">1</span>→ <span style="color:var(--purple);">D</span></pre>
+          <div style="color:var(--text3);">Weighted</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPRESENTATION -->
+  <section id="representation">
+    <h2>Graph Representation in Java</h2>
+    <div class="callout blue">
+      <div class="icon">📋</div>
+      <div class="content">
+        <strong>Two Ways to Store a Graph</strong>
+        <p><strong>Adjacency Matrix</strong> — a 2D array where <code>matrix[i][j]=1</code> means edge between i and j. Good for dense graphs, O(V²) space.<br>
+        <strong>Adjacency List</strong> — an array of lists where <code>adj[i]</code> stores all neighbors of vertex i. Better for sparse graphs, O(V+E) space.</p>
+      </div>
+    </div>
+
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="adjlist-tab">Adjacency List</button>
+        <button class="tab-btn" data-tab="adjmatrix-tab">Adjacency Matrix</button>
+      </div>
+      <div id="adjlist-tab" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Adjacency List (Most Common)</div></div>
+          <pre><span class="kw">import</span> java.util.*;
+
+<span class="kw">class</span> <span class="cl">Graph</span> {
+    <span class="tp">int</span> V;  <span class="cmt">// number of vertices</span>
+    <span class="cl">LinkedList</span>&lt;<span class="tp">Integer</span>&gt;[] adj;  <span class="cmt">// array of lists</span>
+    
+    <span class="cl">Graph</span>(<span class="tp">int</span> v) {
+        V = v;
+        adj = <span class="kw">new</span> <span class="cl">LinkedList</span>[v];
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; v; i++) {
+            adj[i] = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+        }
+    }
+    
+    <span class="kw">void</span> <span class="fn">addEdge</span>(<span class="tp">int</span> u, <span class="tp">int</span> v) {
+        adj[u].<span class="fn">add</span>(v);   <span class="cmt">// u → v</span>
+        adj[v].<span class="fn">add</span>(u);   <span class="cmt">// v → u (undirected)</span>
+    }
+}
+
+<span class="cmt">// Example: 4-vertex graph</span>
+<span class="cmt">// 0 -- 1 -- 2</span>
+<span class="cmt">// |         |</span>
+<span class="cmt">// 3 --------+</span>
+<span class="cl">Graph</span> g = <span class="kw">new</span> <span class="cl">Graph</span>(<span class="num">4</span>);
+g.<span class="fn">addEdge</span>(<span class="num">0</span>, <span class="num">1</span>);  <span class="cmt">// adj[0]=[1,3]</span>
+g.<span class="fn">addEdge</span>(<span class="num">0</span>, <span class="num">3</span>);  <span class="cmt">// adj[1]=[0,2]</span>
+g.<span class="fn">addEdge</span>(<span class="num">1</span>, <span class="num">2</span>);  <span class="cmt">// adj[2]=[1,3]</span>
+g.<span class="fn">addEdge</span>(<span class="num">2</span>, <span class="num">3</span>);  <span class="cmt">// adj[3]=[0,2]</span></pre>
+        </div>
+      </div>
+      <div id="adjmatrix-tab" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Adjacency Matrix</div></div>
+          <pre><span class="kw">int</span>[][] matrix = <span class="kw">new</span> <span class="tp">int</span>[V][V];
+
+<span class="cmt">// Add edge 0-1 and 0-3</span>
+matrix[<span class="num">0</span>][<span class="num">1</span>] = <span class="num">1</span>; matrix[<span class="num">1</span>][<span class="num">0</span>] = <span class="num">1</span>;
+matrix[<span class="num">0</span>][<span class="num">3</span>] = <span class="num">1</span>; matrix[<span class="num">3</span>][<span class="num">0</span>] = <span class="num">1</span>;
+
+<span class="cmt">// Matrix looks like:</span>
+<span class="cmt">//   0  1  2  3</span>
+<span class="cmt">// 0[0, 1, 0, 1]</span>
+<span class="cmt">// 1[1, 0, 1, 0]</span>
+<span class="cmt">// 2[0, 1, 0, 1]</span>
+<span class="cmt">// 3[1, 0, 1, 0]</span>
+
+<span class="cmt">// Check if edge exists: O(1)</span>
+<span class="tp">boolean</span> edgeExists = matrix[<span class="num">0</span>][<span class="num">1</span>] == <span class="num">1</span>; <span class="cmt">// true</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BFS -->
+  <section id="bfs">
+    <h2>BFS — Breadth First Search</h2>
+    <div class="callout orange">
+      <div class="icon">🌊</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Spreading Rumour in School</strong>
+        <p>You tell a secret to your 3 friends (Level 1). Each of them tells their friends (Level 2). Each of those tell their friends (Level 3). The rumour spreads <em>level by level</em>, like ripples in water. BFS explores graphs exactly the same way — visiting all neighbours before going deeper.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">BFS Order from vertex 0</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+    <span style="color:var(--cyan);">0</span>               ← Level 0: start
+   / \
+  <span style="color:var(--orange);">1</span>   <span style="color:var(--orange);">3</span>            ← Level 1: neighbours of 0
+  |
+  <span style="color:var(--green);">2</span>               ← Level 2: neighbours of 1
+
+BFS visits: <span style="color:var(--cyan);">0</span> → <span style="color:var(--orange);">1</span> → <span style="color:var(--orange);">3</span> → <span style="color:var(--green);">2</span>
+Queue at each step:
+Step 1: Queue=[0],   visited={0}      → dequeue 0, enqueue 1,3
+Step 2: Queue=[1,3], visited={0,1,3}  → dequeue 1, enqueue 2
+Step 3: Queue=[3,2], visited={0,1,3,2}→ dequeue 3 (no new)
+Step 4: Queue=[2],                    → dequeue 2 (no new)</pre>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Create a visited array and a queue</strong><p>Mark source as visited, add to queue.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Dequeue a vertex, process it</strong><p>Print or record the vertex.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Enqueue all unvisited neighbours</strong><p>Mark them as visited before enqueuing (prevents duplicates).</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Repeat until queue is empty</strong><p>All reachable vertices are now explored level by level.</p></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — BFS Complete Implementation</div></div>
+      <pre><span class="kw">import</span> java.util.*;
+
+<span class="kw">class</span> <span class="cl">Graph</span> {
+    <span class="cl">LinkedList</span>&lt;<span class="tp">Integer</span>&gt;[] adj;
+    <span class="tp">int</span> V;
+    
+    <span class="cl">Graph</span>(<span class="tp">int</span> v) {
+        V = v;
+        adj = <span class="kw">new</span> <span class="cl">LinkedList</span>[v];
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; v; i++) adj[i] = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    }
+    
+    <span class="kw">void</span> <span class="fn">addEdge</span>(<span class="tp">int</span> s, <span class="tp">int</span> d) {
+        adj[s].<span class="fn">add</span>(d); adj[d].<span class="fn">add</span>(s);
+    }
+    
+    <span class="kw">void</span> <span class="fn">bfs</span>(<span class="tp">int</span> source) {
+        <span class="tp">boolean</span>[] visited = <span class="kw">new</span> <span class="tp">boolean</span>[V]; <span class="cmt">// all false initially</span>
+        <span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; queue = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+        
+        <span class="cmt">// Start BFS from source</span>
+        visited[source] = <span class="kw">true</span>;
+        queue.<span class="fn">add</span>(source);
+        
+        <span class="kw">while</span> (!queue.<span class="fn">isEmpty</span>()) {
+            <span class="tp">int</span> node = queue.<span class="fn">poll</span>(); <span class="cmt">// dequeue front</span>
+            System.out.<span class="fn">print</span>(node + <span class="str">" "</span>);
+            
+            <span class="kw">for</span> (<span class="tp">int</span> neighbour : adj[node]) {
+                <span class="kw">if</span> (!visited[neighbour]) {
+                    visited[neighbour] = <span class="kw">true</span>;
+                    queue.<span class="fn">add</span>(neighbour);
+                }
+            }
+        }
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Main</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="cl">Scanner</span> sc = <span class="kw">new</span> <span class="cl">Scanner</span>(System.in);
+        <span class="tp">int</span> V = sc.<span class="fn">nextInt</span>(), E = sc.<span class="fn">nextInt</span>();
+        <span class="cl">Graph</span> g = <span class="kw">new</span> <span class="cl">Graph</span>(V);
+        <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; E; i++) {
+            g.<span class="fn">addEdge</span>(sc.<span class="fn">nextInt</span>(), sc.<span class="fn">nextInt</span>());
+        }
+        g.<span class="fn">bfs</span>(sc.<span class="fn">nextInt</span>()); <span class="cmt">// source vertex</span>
+    }
+}</pre>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">💡</div>
+      <div class="content">
+        <strong>BFS Finds Shortest Path!</strong>
+        <p>In an unweighted graph, BFS always finds the shortest path between source and destination. This is because it explores all distance-1 nodes before distance-2, distance-2 before distance-3, etc.</p>
+      </div>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(V + E)</span>
+      <span class="badge space">Space: O(V)</span>
+    </div>
+  </section>
+
+  <!-- DFS -->
+  <section id="dfs">
+    <h2>DFS — Depth First Search</h2>
+    <div class="callout purple">
+      <div class="icon">🕳️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Exploring a Maze</strong>
+        <p>DFS is like exploring a maze by always choosing the first unexplored path and going as deep as possible. When you hit a dead end, you <em>backtrack</em> to the last junction and try a different path. "Go deep first, backtrack when stuck."</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">DFS Order from vertex 0 (using stack / recursion)</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+Graph:  <span style="color:var(--cyan);">0</span> — <span style="color:var(--orange);">1</span> — <span style="color:var(--green);">2</span>
+        |
+        <span style="color:var(--purple);">3</span>
+
+DFS visits: <span style="color:var(--cyan);">0</span> → <span style="color:var(--orange);">1</span> → <span style="color:var(--green);">2</span> → backtrack → backtrack → <span style="color:var(--purple);">3</span>
+
+Call Stack visualisation:
+dfs(0) → visits 0
+  dfs(1) → visits 1
+    dfs(2) → visits 2 (dead end, backtrack)
+  back to 1 (no more neighbours, backtrack)
+back to 0
+  dfs(3) → visits 3 (dead end, backtrack)
+Done! Output: 0 1 2 3</pre>
+    </div>
+
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="dfs-recursive">Recursive DFS</button>
+        <button class="tab-btn" data-tab="dfs-iterative">Iterative DFS (Stack)</button>
+      </div>
+      <div id="dfs-recursive" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — DFS Recursive</div></div>
+          <pre><span class="tp">boolean</span>[] visited;
+
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="tp">int</span> node) {
+    visited[node] = <span class="kw">true</span>;
+    System.out.<span class="fn">print</span>(node + <span class="str">" "</span>);
+    
+    <span class="kw">for</span> (<span class="tp">int</span> neighbour : adj[node]) {
+        <span class="kw">if</span> (!visited[neighbour]) {
+            <span class="fn">dfs</span>(neighbour);  <span class="cmt">// recurse deeper</span>
+        }
+    }
+    <span class="cmt">// When all neighbours are visited, this function returns</span>
+    <span class="cmt">// (this is the "backtrack" step)</span>
+}
+
+<span class="cmt">// Call: dfs(0)  →  automatically explores everything reachable from 0</span></pre>
+        </div>
+      </div>
+      <div id="dfs-iterative" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — DFS Iterative (using Stack)</div></div>
+          <pre><span class="kw">void</span> <span class="fn">dfsIterative</span>(<span class="tp">int</span> source) {
+    <span class="tp">boolean</span>[] visited = <span class="kw">new</span> <span class="tp">boolean</span>[V];
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; stack = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();
+    
+    stack.<span class="fn">push</span>(source);
+    visited[source] = <span class="kw">true</span>;
+    
+    <span class="kw">while</span> (!stack.<span class="fn">isEmpty</span>()) {
+        <span class="tp">int</span> node = stack.<span class="fn">pop</span>();
+        System.out.<span class="fn">print</span>(node + <span class="str">" "</span>);
+        
+        <span class="kw">for</span> (<span class="tp">int</span> neighbour : adj[node]) {
+            <span class="kw">if</span> (!visited[neighbour]) {
+                visited[neighbour] = <span class="kw">true</span>;
+                stack.<span class="fn">push</span>(neighbour);
+            }
+        }
+    }
+}
+<span class="cmt">// Key difference from BFS: Stack (LIFO) instead of Queue (FIFO)
+// BFS = Queue → explores level by level
+// DFS = Stack → goes deep first</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>BFS vs DFS — When to Use Which?</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criteria</th><th>BFS</th><th>DFS</th></tr></thead>
+        <tbody>
+          <tr><td>Data Structure</td><td>Queue</td><td>Stack / Recursion</td></tr>
+          <tr><td>Shortest Path</td><td>✅ Yes (unweighted)</td><td>❌ No</td></tr>
+          <tr><td>Memory</td><td>More (wide graphs)</td><td>Less (tall/deep graphs)</td></tr>
+          <tr><td>Cycle Detection</td><td>✅</td><td>✅</td></tr>
+          <tr><td>Topological Sort</td><td>✅ (Kahn's)</td><td>✅</td></tr>
+          <tr><td>Connected Components</td><td>✅</td><td>✅</td></tr>
+          <tr><td>Web Crawling</td><td>Better</td><td>Also works</td></tr>
+          <tr><td>Solving Mazes</td><td>Finds shortest</td><td>Finds a path</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(V + E)</span>
+      <span class="badge space">Space: O(V)</span>
+    </div>
+  </section>
+
+  <!-- DIAL'S ALGORITHM -->
+  <section id="dials">
+    <h2>Dial's Algorithm</h2>
+    <div class="callout yellow">
+      <div class="icon">📞</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Sorting Packages by Delivery Distance</strong>
+        <p>Imagine sorting Amazon packages by delivery distance. Instead of a sorting algorithm, you have <strong>buckets labeled 0km, 1km, 2km, ..., maxKm</strong>. Each package goes directly into its bucket. You serve bucket 0 first, then 1, etc. No comparisons needed — it's O(1) per bucket! Dial's Algorithm does this for graphs with small edge weights.</p>
+      </div>
+    </div>
+
+    <h3>Why Dial's over Dijkstra?</h3>
+    <div class="callout blue">
+      <div class="icon">⚡</div>
+      <div class="content">
+        <strong>When Edge Weights are Small</strong>
+        <p>Dijkstra's Algorithm uses a priority queue — O((V+E) log V). When edge weights are all ≤ W (a small number), Dial's Algorithm uses <strong>buckets</strong> (arrays of queues) instead, achieving O(V + E·W). Much faster for road networks where road lengths are bounded!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">How Buckets Work</div>
+      <div style="font-size:0.82rem;color:var(--text2);">
+        <p>Graph edges: A→B weight 2, A→C weight 1, B→D weight 3, C→D weight 1</p>
+        <p>Source = A, distances start at ∞. After processing A:</p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;text-align:center;min-width:60px;"><div style="color:var(--green);font-weight:700;">dist=0</div><div style="color:var(--text3);font-size:0.7rem;">Bucket 0</div><div style="color:var(--cyan);">A</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;text-align:center;min-width:60px;"><div style="color:var(--orange);font-weight:700;">dist=1</div><div style="color:var(--text3);font-size:0.7rem;">Bucket 1</div><div style="color:var(--cyan);">C</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;text-align:center;min-width:60px;"><div style="color:var(--orange);font-weight:700;">dist=2</div><div style="color:var(--text3);font-size:0.7rem;">Bucket 2</div><div style="color:var(--cyan);">B</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;text-align:center;min-width:60px;"><div style="color:var(--text3);font-weight:700;">dist=∞</div><div style="color:var(--text3);font-size:0.7rem;">Bucket ∞</div><div style="color:var(--text3);">D</div></div>
+        </div>
+        <p style="margin-top:8px;">Process Bucket 1 (C): update D to dist 2. Buckets update accordingly.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Dial's Algorithm</div></div>
+      <pre><span class="kw">static int</span>[] <span class="fn">dialsAlgorithm</span>(<span class="cl">List</span>&lt;<span class="cl">List</span>&lt;<span class="tp">int</span>[]&gt;&gt; graph, <span class="tp">int</span> src, <span class="tp">int</span> maxW, <span class="tp">int</span> E) {
+    <span class="tp">int</span> V = graph.<span class="fn">size</span>();
+    <span class="tp">int</span>[] dist = <span class="kw">new</span> <span class="tp">int</span>[V];
+    <span class="cl">Arrays</span>.<span class="fn">fill</span>(dist, <span class="tp">Integer</span>.MAX_VALUE);
+    dist[src] = <span class="num">0</span>;
+    
+    <span class="cmt">// Create buckets: max possible distance = maxW * E</span>
+    <span class="tp">int</span> bucketCount = maxW * E + <span class="num">1</span>;
+    <span class="cl">List</span>&lt;<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt;&gt; buckets = <span class="kw">new</span> <span class="cl">ArrayList</span>&lt;&gt;();
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; bucketCount; i++) buckets.<span class="fn">add</span>(<span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;());
+    
+    buckets.<span class="fn">get</span>(<span class="num">0</span>).<span class="fn">add</span>(src);  <span class="cmt">// source goes in bucket 0</span>
+    
+    <span class="tp">int</span> idx = <span class="num">0</span>;
+    <span class="kw">while</span> (idx &lt; bucketCount) {
+        <span class="cmt">// Process all nodes in current bucket</span>
+        <span class="kw">while</span> (!buckets.<span class="fn">get</span>(idx).<span class="fn">isEmpty</span>()) {
+            <span class="tp">int</span> u = buckets.<span class="fn">get</span>(idx).<span class="fn">poll</span>();
+            
+            <span class="kw">for</span> (<span class="tp">int</span>[] edge : graph.<span class="fn">get</span>(u)) {
+                <span class="tp">int</span> v = edge[<span class="num">0</span>], w = edge[<span class="num">1</span>];
+                <span class="tp">int</span> newDist = dist[u] + w;
+                <span class="kw">if</span> (newDist &lt; dist[v]) {
+                    dist[v] = newDist;
+                    buckets.<span class="fn">get</span>(newDist).<span class="fn">add</span>(v); <span class="cmt">// add to bucket at newDist</span>
+                }
+            }
+        }
+        <span class="cmt">// Skip empty buckets</span>
+        <span class="kw">while</span> (idx &lt; bucketCount &amp;&amp; buckets.<span class="fn">get</span>(idx).<span class="fn">isEmpty</span>()) idx++;
+    }
+    <span class="kw">return</span> dist;
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(E + W·E) = O(E·W) where W = max weight</span>
+      <span class="badge space">Space: O(V + maxWeight)</span>
+    </div>
+  </section>
+
+  <!-- BELLMAN-FORD -->
+  <section id="bellman">
+    <h2>Bellman-Ford Algorithm</h2>
+    <div class="callout orange">
+      <div class="icon">💰</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Finding Cheapest Flight Route with Deals</strong>
+        <p>Imagine booking flights with some routes having <em>negative prices</em> (airlines paying you to fly — maybe through a promo!). Dijkstra breaks with negative prices. Bellman-Ford handles it. It also detects <strong>negative cycles</strong> (like an arbitrage loop in currency exchange where you keep gaining money indefinitely).</p>
+      </div>
+    </div>
+
+    <h3>Why Bellman-Ford Works Where Dijkstra Fails</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4 style="color:var(--green);">Dijkstra ✅</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Greedy approach. Only works with <strong>non-negative weights</strong>. Very fast: O((V+E) log V). Uses priority queue.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--blue);">Bellman-Ford ✅✅</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Works with <strong>negative weights</strong>. Can detect <strong>negative cycles</strong>. Slower: O(V×E). Uses edge relaxation.</p>
+      </div>
+    </div>
+
+    <h3>The Relaxation Concept</h3>
+    <div class="callout blue">
+      <div class="icon">🔁</div>
+      <div class="content">
+        <strong>What is "relaxing" an edge?</strong>
+        <p>For edge (u→v) with weight w: if <code>dist[u] + w &lt; dist[v]</code>, then we found a shorter path to v! Update: <code>dist[v] = dist[u] + w</code>. We do this for ALL edges, repeated (V-1) times — guaranteeing shortest paths for graphs with no negative cycles.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: 4 vertices, source = 0</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+Edges: 0→1 (w=5), 1→2 (w=3), 0→2 (w=10), 2→3 (w=1), 1→3 (w=-2)
+
+Initial: dist = [0, ∞, ∞, ∞]
+
+After Pass 1 (relax all edges once):
+  0→1: dist[1] = 0+5 = 5       dist = [0, 5, ∞, ∞]
+  1→2: dist[2] = 5+3 = 8       dist = [0, 5, 8, ∞]
+  0→2: dist[2] = min(8,10) = 8  (no update)
+  2→3: dist[3] = 8+1 = 9       dist = [0, 5, 8, 9]
+  1→3: dist[3] = min(9, 5-2)=3  dist = [0, 5, 8, 3]
+
+After Pass 2 (and V-1=3 passes total): dist = [0, 5, 8, 3] ✅</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Bellman-Ford Algorithm</div></div>
+      <pre><span class="kw">class</span> <span class="cl">Edge</span> {
+    <span class="tp">int</span> src, dst, weight;
+    <span class="cl">Edge</span>(<span class="tp">int</span> s, <span class="tp">int</span> d, <span class="tp">int</span> w) { src=s; dst=d; weight=w; }
+}
+
+<span class="kw">static void</span> <span class="fn">bellmanFord</span>(<span class="cl">List</span>&lt;<span class="cl">Edge</span>&gt; edges, <span class="tp">int</span> V, <span class="tp">int</span> src) {
+    <span class="tp">int</span>[] dist = <span class="kw">new</span> <span class="tp">int</span>[V];
+    <span class="cl">Arrays</span>.<span class="fn">fill</span>(dist, <span class="tp">Integer</span>.MAX_VALUE);
+    dist[src] = <span class="num">0</span>;
+    
+    <span class="cmt">// ── Phase 1: Relax ALL edges (V-1) times ──</span>
+    <span class="cmt">// Why V-1? Shortest path has at most V-1 edges.</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; V - <span class="num">1</span>; i++) {
+        <span class="kw">for</span> (<span class="cl">Edge</span> e : edges) {
+            <span class="kw">if</span> (dist[e.src] != <span class="tp">Integer</span>.MAX_VALUE &amp;&amp;
+                dist[e.src] + e.weight &lt; dist[e.dst]) {
+                dist[e.dst] = dist[e.src] + e.weight;
+            }
+        }
+    }
+    
+    <span class="cmt">// ── Phase 2: Check for negative cycle ──</span>
+    <span class="cmt">// If we can STILL relax, there's a negative cycle!</span>
+    <span class="kw">for</span> (<span class="cl">Edge</span> e : edges) {
+        <span class="kw">if</span> (dist[e.src] != <span class="tp">Integer</span>.MAX_VALUE &amp;&amp;
+            dist[e.src] + e.weight &lt; dist[e.dst]) {
+            System.out.<span class="fn">println</span>(<span class="str">"Negative cycle detected!"</span>);
+            <span class="kw">return</span>;
+        }
+    }
+    
+    <span class="cmt">// ── Print distances ──</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; V; i++) {
+        System.out.<span class="fn">println</span>(<span class="str">"Vertex "</span> + i + <span class="str">": "</span> + 
+            (dist[i] == <span class="tp">Integer</span>.MAX_VALUE ? <span class="str">"∞"</span> : dist[i]));
+    }
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(V × E)</span>
+      <span class="badge space">Space: O(V)</span>
+    </div>
+  </section>
+
+  <!-- TOPOLOGICAL SORT -->
+  <section id="topological">
+    <h2>Topological Sort — Kahn's Algorithm (BFS)</h2>
+    <div class="callout green">
+      <div class="icon">📚</div>
+      <div class="content">
+        <strong>Real-Life Analogy: University Course Prerequisites</strong>
+        <p>Before taking Advanced ML, you need Basic ML. Before Basic ML, you need Calculus and Linear Algebra. Before Calculus, you need High School Math. Topological sort gives you an order where you can take each course after all its prerequisites. This is EXACTLY what build systems (Maven, Gradle), task schedulers, and compilers use!</p>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <div class="icon">⚠️</div>
+      <div class="content">
+        <strong>Only Works on DAGs (Directed Acyclic Graphs)</strong>
+        <p>If you have a cycle (A depends on B, B depends on A), there's no valid ordering. Kahn's algorithm detects this — if the output has fewer than V nodes, a cycle exists!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">University Courses DAG</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+Math(0) → Calculus(1) → Basic ML(3) → Adv ML(5)
+                ↑              ↑
+LinAlg(2) ——→ ——+  DSA(4) ——→ ——+
+
+In-degrees: Math=0, LinAlg=0, Calc=1, DSA=0, BasicML=2, AdvML=1
+
+Start: nodes with in-degree 0 → [Math, LinAlg, DSA]
+Valid topological orders:
+  Math → LinAlg → DSA → Calculus → BasicML → AdvML  ✅
+  DSA → Math → LinAlg → Calculus → BasicML → AdvML  ✅</pre>
+    </div>
+
+    <h3>Kahn's Algorithm Steps</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Compute in-degree of every vertex</strong><p>In-degree = number of incoming edges. Vertices with in-degree 0 have no prerequisites.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Add all in-degree-0 vertices to a queue</strong><p>These are the "starting" vertices — nothing needs to come before them.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Dequeue a vertex, add to result, reduce neighbours' in-degrees</strong><p>When you "complete" a course, its dependent courses get one fewer prerequisite.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><strong>If a neighbour's in-degree becomes 0, add to queue</strong><p>All its prerequisites are now satisfied — it can be taken next!</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-content"><strong>If result.size() &lt; V, a cycle exists</strong><p>Some vertices were never reachable because of a circular dependency.</p></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Topological Sort (Kahn's BFS)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">topoSort</span>(<span class="tp">int</span> N, <span class="cl">ArrayList</span>&lt;<span class="cl">ArrayList</span>&lt;<span class="tp">Integer</span>&gt;&gt; adj) {
+    <span class="cmt">// Step 1: Compute in-degrees</span>
+    <span class="tp">int</span>[] inDegree = <span class="kw">new</span> <span class="tp">int</span>[N];
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; N; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> neighbour : adj.<span class="fn">get</span>(i)) {
+            inDegree[neighbour]++;
+        }
+    }
+    
+    <span class="cmt">// Step 2: Add all 0-in-degree vertices to queue</span>
+    <span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; queue = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; N; i++) {
+        <span class="kw">if</span> (inDegree[i] == <span class="num">0</span>) queue.<span class="fn">add</span>(i);
+    }
+    
+    <span class="tp">int</span>[] topo = <span class="kw">new</span> <span class="tp">int</span>[N];
+    <span class="tp">int</span> count = <span class="num">0</span>, idx = <span class="num">0</span>;
+    
+    <span class="cmt">// Step 3 & 4: BFS-style processing</span>
+    <span class="kw">while</span> (!queue.<span class="fn">isEmpty</span>()) {
+        <span class="tp">int</span> node = queue.<span class="fn">poll</span>();
+        topo[idx++] = node;
+        count++;
+        
+        <span class="kw">for</span> (<span class="tp">int</span> neighbour : adj.<span class="fn">get</span>(node)) {
+            inDegree[neighbour]--;  <span class="cmt">// one fewer prerequisite</span>
+            <span class="kw">if</span> (inDegree[neighbour] == <span class="num">0</span>) {
+                queue.<span class="fn">add</span>(neighbour);  <span class="cmt">// ready to process!</span>
+            }
+        }
+    }
+    
+    <span class="cmt">// Step 5: Cycle detection</span>
+    <span class="kw">if</span> (count != N) {
+        System.out.<span class="fn">println</span>(<span class="str">"Cycle detected! No valid topological order."</span>);
+        <span class="kw">return</span>;
+    }
+    
+    <span class="kw">for</span> (<span class="tp">int</span> node : topo) System.out.<span class="fn">print</span>(node + <span class="str">" "</span>);
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(V + E)</span>
+      <span class="badge space">Space: O(V + E)</span>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice">
+    <h2>Practice</h2>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 1</h4>
+      <p class="quiz-q">Which algorithm detects negative weight cycles in a graph?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">Dijkstra's</button>
+        <button class="quiz-opt" data-correct="false">BFS</button>
+        <button class="quiz-opt" data-correct="true">Bellman-Ford</button>
+        <button class="quiz-opt" data-correct="false">Dial's</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Bellman-Ford can detect negative cycles by checking if relaxation is still possible after V-1 passes." data-wrong="Only Bellman-Ford detects negative cycles. Dijkstra doesn't work with negative weights at all!"></div>
+    </div>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 2</h4>
+      <p class="quiz-q">What does it mean if Kahn's topological sort processes fewer than V nodes?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">The graph is disconnected</button>
+        <button class="quiz-opt" data-correct="true">The graph has a cycle</button>
+        <button class="quiz-opt" data-correct="false">The source is wrong</button>
+        <button class="quiz-opt" data-correct="false">The graph is empty</button>
+      </div>
+      <div class="quiz-feedback" data-correct="If count < V, some nodes were never added to the queue because their in-degree never reached 0 — stuck in a cycle!" data-wrong="If count < V in Kahn's algorithm, a directed cycle exists — some nodes could never have in-degree 0."></div>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">💻</div>
+      <div class="content">
+        <strong>Coding Challenges</strong>
+        <p>1. Find if there's a path between two nodes using BFS.<br>
+        2. Count the number of connected components in an undirected graph.<br>
+        3. Detect a cycle in a directed graph using DFS.<br>
+        4. Find the shortest path from source to all vertices (Bellman-Ford).<br>
+        5. Print all valid course orderings (topological sort).</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="../04 - Trees/Trees.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Trees</div></a>
+    <a href="../06 - Heaps/Heaps.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Heaps</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>

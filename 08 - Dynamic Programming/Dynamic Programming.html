@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Programming — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html">Trees</a>
+  <a href="../05 - Graphs/Graphs.html">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html" class="active">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">DP Foundations</div>
+    <a href="#intro"><span class="dot"></span>What is DP?</a>
+    <a href="#approaches"><span class="dot"></span>4 DP Approaches</a>
+    <a href="#fibonacci"><span class="dot"></span>Fibonacci Series</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="label">String DP</div>
+    <a href="#lcs"><span class="dot"></span>Longest Common Subsequence</a>
+    <a href="#lps"><span class="dot"></span>Longest Palindromic Subseq</a>
+    <a href="#lis"><span class="dot"></span>Longest Increasing Subseq</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="label">Knapsack Family</div>
+    <a href="#rod-cutting"><span class="dot"></span>Rod Cutting</a>
+    <a href="#knapsack"><span class="dot"></span>0/1 Knapsack</a>
+    <a href="#subset-sum"><span class="dot"></span>Subset Sum</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 8 — Algorithm Paradigms</div>
+    <h1>Dynamic<br><span>Programming</span></h1>
+    <p>The most powerful problem-solving technique. Break hard problems into overlapping subproblems, solve each once, reuse everywhere.</p>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h2>What is Dynamic Programming?</h2>
+    <div class="callout orange">
+      <div class="icon">📝</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Writing Your Work in a Notebook</strong>
+        <p>Imagine a student solving the same math problem multiple times because they forgot they already solved it. DP is like keeping a <em>notebook</em> where you write down every problem you solve. Next time you need it, just look it up instead of re-solving! This "write it down" technique is called <strong>memoization</strong>.</p>
+      </div>
+    </div>
+
+    <h3>When to Use DP?</h3>
+    <p>A problem is suitable for DP when it has BOTH of these properties:</p>
+    <div class="card-grid">
+      <div class="card">
+        <h4>1. Overlapping Subproblems</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">The same smaller problems are solved multiple times. Example: Fibonacci(5) needs Fibonacci(3), which is also needed by Fibonacci(4). Without DP, you compute it twice!</p>
+      </div>
+      <div class="card">
+        <h4>2. Optimal Substructure</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">The optimal solution to the big problem can be built from optimal solutions to subproblems. Example: Shortest path A→C through B = shortest A→B + shortest B→C.</p>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <div class="icon">🆚</div>
+      <div class="content">
+        <strong>Recursion vs DP — The Key Difference</strong>
+        <p>Recursion solves subproblems repeatedly (wasteful). DP solves each subproblem <em>exactly once</em> and stores the result. For Fibonacci(50), recursion makes ~2⁵⁰ calls while DP makes just 50!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 APPROACHES -->
+  <section id="approaches">
+    <h2>The 4 DP Approaches</h2>
+    <p>Every DP problem can be solved in 4 ways, from slowest to fastest:</p>
+
+    <div style="counter-reset: approach-counter;">
+      <div class="card" style="margin-bottom:14px;border-left:3px solid var(--red);">
+        <h4 style="color:var(--red);">1. Recursion (Brute Force)</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Solve by making recursive calls. Simple to write but <strong>exponential time</strong> — re-solves same subproblems many times.</p>
+        <div class="complexity"><span class="badge time">O(2ⁿ)</span><span class="badge space">O(n) stack</span></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;border-left:3px solid var(--orange);">
+        <h4 style="color:var(--orange);">2. Memoization (Top-Down DP)</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Recursion + a memo table. Before computing, check if already solved. Works <em>from the original problem down to base cases</em>.</p>
+        <div class="complexity"><span class="badge time">O(n)</span><span class="badge space">O(n) memo + stack</span></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;border-left:3px solid var(--blue);">
+        <h4 style="color:var(--blue);">3. Tabulation (Bottom-Up DP)</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Fill a DP table iteratively. Start with base cases, build up to the answer. No recursion overhead. Works <em>from base cases up to answer</em>.</p>
+        <div class="complexity"><span class="badge time">O(n)</span><span class="badge space">O(n) table</span></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;border-left:3px solid var(--green);">
+        <h4 style="color:var(--green);">4. Space Optimization</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Tabulation but only keeping what's needed (usually previous 1-2 rows). Best space efficiency.</p>
+        <div class="complexity"><span class="badge time">O(n)</span><span class="badge space">O(1) or O(smaller)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIBONACCI -->
+  <section id="fibonacci">
+    <h2>Fibonacci Series — All 4 Approaches</h2>
+    <div class="callout green">
+      <div class="icon">🐚</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Rabbit Population</strong>
+        <p>A pair of rabbits produces another pair every month. Month 1: 1 pair. Month 2: 1 pair. Month 3: 2 pairs (original + new). Month 4: 3 pairs. The Fibonacci sequence! Each month = previous two months added together.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Why Recursion is Wasteful: fib(5) call tree</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+                        <span style="color:var(--cyan);">fib(5)</span>
+                       /        \
+                  <span style="color:var(--orange);">fib(4)</span>        <span style="color:var(--orange);">fib(3)</span>
+                 /     \        /     \
+            <span style="color:var(--green);">fib(3)</span>  <span style="color:var(--red);">fib(2)</span>  <span style="color:var(--red);">fib(2)</span>  fib(1)
+            /    \
+       fib(2) fib(1)
+
+<span style="color:var(--red);">fib(3) computed TWICE, fib(2) computed THREE TIMES!</span>
+With DP: compute each ONCE, total 5 calls instead of 15+</pre>
+    </div>
+
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="fib1">1. Recursive</button>
+        <button class="tab-btn" data-tab="fib2">2. Memoization</button>
+        <button class="tab-btn" data-tab="fib3">3. Tabulation</button>
+        <button class="tab-btn" data-tab="fib4">4. Space Opt.</button>
+      </div>
+      <div id="fib1" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Fibonacci Recursive (Slow!)</div></div>
+          <pre><span class="kw">static int</span> <span class="fn">fib</span>(<span class="tp">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;  <span class="cmt">// base cases: fib(0)=0, fib(1)=1</span>
+    <span class="kw">return</span> <span class="fn">fib</span>(n-<span class="num">1</span>) + <span class="fn">fib</span>(n-<span class="num">2</span>); <span class="cmt">// recursive call</span>
+}
+<span class="cmt">// fib(0)=0, fib(1)=1, fib(2)=1, fib(3)=2, fib(4)=3, fib(5)=5
+// Time: O(2^n) — EXTREMELY SLOW for large n!</span></pre>
+        </div>
+        <div class="callout yellow"><div class="icon">⚠️</div><div class="content"><strong>Don't use for n &gt; 40!</strong><p>fib(50) makes over 1 billion recursive calls. Your computer will freeze.</p></div></div>
+      </div>
+      <div id="fib2" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Memoization (Top-Down)</div></div>
+          <pre><span class="kw">static int</span>[] memo;
+
+<span class="kw">static int</span> <span class="fn">fib</span>(<span class="tp">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;
+    <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) <span class="kw">return</span> memo[n]; <span class="cmt">// already computed!</span>
+    memo[n] = <span class="fn">fib</span>(n-<span class="num">1</span>) + <span class="fn">fib</span>(n-<span class="num">2</span>);    <span class="cmt">// compute and STORE</span>
+    <span class="kw">return</span> memo[n];
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+    <span class="tp">int</span> n = <span class="num">10</span>;
+    memo = <span class="kw">new</span> <span class="tp">int</span>[n + <span class="num">1</span>];
+    <span class="cl">Arrays</span>.<span class="fn">fill</span>(memo, -<span class="num">1</span>);  <span class="cmt">// -1 means "not computed yet"</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+        System.out.<span class="fn">print</span>(<span class="fn">fib</span>(i) + <span class="str">" "</span>);
+    <span class="cmt">// 0 1 1 2 3 5 8 13 21 34</span>
+}</pre>
+        </div>
+      </div>
+      <div id="fib3" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Tabulation (Bottom-Up)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">fibTabulation</span>(<span class="tp">int</span> n) {
+    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span>;
+    <span class="tp">int</span>[] dp = <span class="kw">new</span> <span class="tp">int</span>[n];
+    
+    dp[<span class="num">0</span>] = <span class="num">0</span>;  <span class="cmt">// base case 1</span>
+    <span class="kw">if</span> (n &gt; <span class="num">1</span>) dp[<span class="num">1</span>] = <span class="num">1</span>;  <span class="cmt">// base case 2</span>
+    
+    <span class="cmt">// Fill table from bottom up — no recursion!</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+        dp[i] = dp[i-<span class="num">1</span>] + dp[i-<span class="num">2</span>];
+    }
+    
+    <span class="kw">for</span> (<span class="tp">int</span> x : dp) System.out.<span class="fn">print</span>(x + <span class="str">" "</span>);
+    <span class="cmt">// 0 1 1 2 3 5 8 13 21 34</span>
+}
+<span class="cmt">// No call stack! Purely iterative. O(n) time, O(n) space.</span></pre>
+        </div>
+      </div>
+      <div id="fib4" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Space Optimization (Best!)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">fibOptimized</span>(<span class="tp">int</span> n) {
+    <span class="kw">if</span> (n &gt; <span class="num">0</span>) System.out.<span class="fn">print</span>(<span class="num">0</span> + <span class="str">" "</span>);
+    <span class="kw">if</span> (n &gt; <span class="num">1</span>) System.out.<span class="fn">print</span>(<span class="num">1</span> + <span class="str">" "</span>);
+    
+    <span class="tp">int</span> a = <span class="num">0</span>, b = <span class="num">1</span>;  <span class="cmt">// only track last 2 values!</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">2</span>; i &lt; n; i++) {
+        <span class="tp">int</span> c = a + b;   <span class="cmt">// new Fibonacci number</span>
+        System.out.<span class="fn">print</span>(c + <span class="str">" "</span>);
+        a = b;  <span class="cmt">// slide window forward</span>
+        b = c;
+    }
+    <span class="cmt">// O(n) time, O(1) space — only 2 variables!</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LCS -->
+  <section id="lcs">
+    <h2>Longest Common Subsequence (LCS)</h2>
+    <div class="callout blue">
+      <div class="icon">🔬</div>
+      <div class="content">
+        <strong>Real-Life Analogy: DNA Sequencing</strong>
+        <p>In biology, scientists compare DNA sequences to find evolutionary relationships. The LCS of two DNA strands (e.g., "ACGGTC" and "ACGTTC") tells us the most genes they share! Also used in <strong>diff tools</strong> (git diff shows what files have in common vs what changed).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">LCS of "ABCDE" and "ACE" = "ACE" (length 3)</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+    "" A  C  E
+""   0  0  0  0
+A    0  <span style="color:var(--cyan);">1</span>  1  1
+B    0  1  1  1
+C    0  1  <span style="color:var(--cyan);">2</span>  2
+D    0  1  2  2
+E    0  1  2  <span style="color:var(--cyan);">3</span>   ← LCS length = 3
+
+Rule: If s1[i]==s2[j]: dp[i][j] = 1 + dp[i-1][j-1]
+      Else:            dp[i][j] = max(dp[i-1][j], dp[i][j-1])</pre>
+    </div>
+
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="lcs1">Recursive</button>
+        <button class="tab-btn" data-tab="lcs2">Memoization</button>
+        <button class="tab-btn" data-tab="lcs3">Tabulation</button>
+        <button class="tab-btn" data-tab="lcs4">Space Opt.</button>
+      </div>
+      <div id="lcs1" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LCS Recursive</div></div>
+          <pre><span class="kw">static int</span> <span class="fn">lcs</span>(<span class="tp">String</span> s1, <span class="tp">String</span> s2, <span class="tp">int</span> i, <span class="tp">int</span> j) {
+    <span class="kw">if</span> (i == <span class="num">0</span> || j == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;  <span class="cmt">// base: empty string</span>
+    
+    <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i-<span class="num">1</span>) == s2.<span class="fn">charAt</span>(j-<span class="num">1</span>)) {
+        <span class="kw">return</span> <span class="num">1</span> + <span class="fn">lcs</span>(s1, s2, i-<span class="num">1</span>, j-<span class="num">1</span>); <span class="cmt">// match: include both</span>
+    }
+    <span class="kw">return</span> <span class="cl">Math</span>.<span class="fn">max</span>(<span class="fn">lcs</span>(s1, s2, i-<span class="num">1</span>, j),   <span class="cmt">// skip char from s1</span>
+                   <span class="fn">lcs</span>(s1, s2, i, j-<span class="num">1</span>));    <span class="cmt">// skip char from s2</span>
+}</pre>
+        </div>
+      </div>
+      <div id="lcs2" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LCS Memoization</div></div>
+          <pre><span class="kw">static int</span>[][] dp;
+
+<span class="kw">static int</span> <span class="fn">lcs</span>(<span class="tp">String</span> s1, <span class="tp">String</span> s2, <span class="tp">int</span> i, <span class="tp">int</span> j) {
+    <span class="kw">if</span> (i == <span class="num">0</span> || j == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+    <span class="kw">if</span> (dp[i][j] != -<span class="num">1</span>) <span class="kw">return</span> dp[i][j];  <span class="cmt">// cached!</span>
+    
+    <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i-<span class="num">1</span>) == s2.<span class="fn">charAt</span>(j-<span class="num">1</span>))
+        <span class="kw">return</span> dp[i][j] = <span class="num">1</span> + <span class="fn">lcs</span>(s1, s2, i-<span class="num">1</span>, j-<span class="num">1</span>);
+    <span class="kw">return</span> dp[i][j] = <span class="cl">Math</span>.<span class="fn">max</span>(<span class="fn">lcs</span>(s1,s2,i-<span class="num">1</span>,j), <span class="fn">lcs</span>(s1,s2,i,j-<span class="num">1</span>));
+}
+<span class="cmt">// Initialize: dp = new int[n+1][m+1]; Arrays.fill(each row, -1)</span></pre>
+        </div>
+      </div>
+      <div id="lcs3" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LCS Tabulation</div></div>
+          <pre><span class="kw">static int</span> <span class="fn">lcsTabulation</span>(<span class="tp">String</span> s1, <span class="tp">String</span> s2) {
+    <span class="tp">int</span> n = s1.<span class="fn">length</span>(), m = s2.<span class="fn">length</span>();
+    <span class="tp">int</span>[][] dp = <span class="kw">new</span> <span class="tp">int</span>[n+<span class="num">1</span>][m+<span class="num">1</span>];
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">1</span>; j &lt;= m; j++) {
+            <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i-<span class="num">1</span>) == s2.<span class="fn">charAt</span>(j-<span class="num">1</span>))
+                dp[i][j] = <span class="num">1</span> + dp[i-<span class="num">1</span>][j-<span class="num">1</span>];
+            <span class="kw">else</span>
+                dp[i][j] = <span class="cl">Math</span>.<span class="fn">max</span>(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>]);
+        }
+    }
+    <span class="kw">return</span> dp[n][m];
+}</pre>
+        </div>
+      </div>
+      <div id="lcs4" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LCS Space Optimized</div></div>
+          <pre><span class="cmt">// Only need previous row → 2 arrays instead of n×m</span>
+<span class="tp">int</span>[] prev = <span class="kw">new</span> <span class="tp">int</span>[m+<span class="num">1</span>];
+<span class="tp">int</span>[] curr = <span class="kw">new</span> <span class="tp">int</span>[m+<span class="num">1</span>];
+
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">1</span>; j &lt;= m; j++) {
+        <span class="kw">if</span> (s1.<span class="fn">charAt</span>(i-<span class="num">1</span>) == s2.<span class="fn">charAt</span>(j-<span class="num">1</span>))
+            curr[j] = <span class="num">1</span> + prev[j-<span class="num">1</span>];
+        <span class="kw">else</span>
+            curr[j] = <span class="cl">Math</span>.<span class="fn">max</span>(prev[j], curr[j-<span class="num">1</span>]);
+    }
+    <span class="tp">int</span>[] temp = prev; prev = curr; curr = temp;
+}
+<span class="kw">return</span> prev[m]; <span class="cmt">// O(m) space instead of O(n×m)!</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N × M)</span>
+      <span class="badge space">Space: O(M) with optimization</span>
+    </div>
+  </section>
+
+  <!-- LPS -->
+  <section id="lps">
+    <h2>Longest Palindromic Subsequence (LPS)</h2>
+    <div class="callout orange">
+      <div class="icon">🔃</div>
+      <div class="content">
+        <strong>Key Insight: LPS = LCS(string, reverse(string))!</strong>
+        <p>A palindrome reads the same forward and backward. The longest palindromic subsequence of "ABCBDA" is "ABCBA". Notice: it's the LCS of "ABCBDA" and its reverse "ADBCBA"! So we reduce LPS to LCS — a problem we already know!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">LPS of "ABCBDA" = LCS("ABCBDA", "ADBCBA")</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+String:   A B C B D A
+Reverse:  A D B C B A
+LCS:      A   B C B A  → length 5
+
+LPS = "ABCBA" (or "ABCBA") — reads same both ways ✅</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LPS via Direct DP</div></div>
+      <pre><span class="cmt">// Direct approach: expand from both ends</span>
+<span class="kw">static int</span> <span class="fn">lps</span>(<span class="tp">String</span> s, <span class="tp">int</span> i, <span class="tp">int</span> j) {
+    <span class="kw">if</span> (i &gt; j) <span class="kw">return</span> <span class="num">0</span>;           <span class="cmt">// empty</span>
+    <span class="kw">if</span> (i == j) <span class="kw">return</span> <span class="num">1</span>;          <span class="cmt">// single char is palindrome of length 1</span>
+    
+    <span class="kw">if</span> (s.<span class="fn">charAt</span>(i) == s.<span class="fn">charAt</span>(j))
+        <span class="kw">return</span> <span class="num">2</span> + <span class="fn">lps</span>(s, i+<span class="num">1</span>, j-<span class="num">1</span>); <span class="cmt">// match both ends</span>
+    
+    <span class="kw">return</span> <span class="cl">Math</span>.<span class="fn">max</span>(<span class="fn">lps</span>(s, i+<span class="num">1</span>, j), <span class="cmt">// skip left char</span>
+                   <span class="fn">lps</span>(s, i, j-<span class="num">1</span>)); <span class="cmt">// skip right char</span>
+}
+<span class="cmt">// "bbab": lps(0,3)
+//   b==b? Yes → 2 + lps(1,2)="ba" → max(lps(2,2)=1, lps(1,1)=1) = 1
+//   → 2+1=3, so LPS="bab" length 3 ✅</span></pre>
+    </div>
+  </section>
+
+  <!-- LIS -->
+  <section id="lis">
+    <h2>Longest Increasing Subsequence (LIS)</h2>
+    <div class="callout purple">
+      <div class="icon">📈</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Stock Profit Planning</strong>
+        <p>Given daily stock prices, you want the longest sequence of days where price keeps going up (not necessarily consecutive). That's the LIS! Also used in patience sorting (an efficient sorting algorithm), RNA structure prediction, and scheduling.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: [10, 9, 2, 5, 3, 7, 101, 18]</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+Array:     10   9   2   5   3   7  101  18
+            ↓   ↓   ↓   ↓   ↓   ↓   ↓   ↓
+dp[i]:      1   1   1   2   2   3   4   4
+
+dp[i] = length of LIS ending at index i
+
+Best LIS: 2 → 5 → 7 → 101 (length 4) ✅
+     or:  2 → 3 → 7 → 101 (length 4)</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — LIS Tabulation O(N²)</div></div>
+      <pre><span class="kw">static int</span> <span class="fn">lis</span>(<span class="tp">int</span>[] arr) {
+    <span class="tp">int</span> n = arr.length;
+    <span class="tp">int</span>[] dp = <span class="kw">new</span> <span class="tp">int</span>[n];
+    <span class="cl">Arrays</span>.<span class="fn">fill</span>(dp, <span class="num">1</span>);  <span class="cmt">// each element alone = LIS of length 1</span>
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">0</span>; j &lt; i; j++) {
+            <span class="kw">if</span> (arr[j] &lt; arr[i]) {  <span class="cmt">// arr[j] can extend LIS to arr[i]</span>
+                dp[i] = <span class="cl">Math</span>.<span class="fn">max</span>(dp[i], dp[j] + <span class="num">1</span>);
+            }
+        }
+    }
+    <span class="cmt">// Answer = maximum value in dp array</span>
+    <span class="tp">int</span> maxLen = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="tp">int</span> x : dp) maxLen = <span class="cl">Math</span>.<span class="fn">max</span>(maxLen, x);
+    <span class="kw">return</span> maxLen;
+}</pre>
+    </div>
+  </section>
+
+  <!-- ROD CUTTING -->
+  <section id="rod-cutting">
+    <h2>Rod Cutting Problem</h2>
+    <div class="callout yellow">
+      <div class="icon">✂️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Cutting a Pipe for Maximum Profit</strong>
+        <p>A plumber has a pipe of length W. She can cut it into pieces of different lengths, each with a different price. How should she cut it to earn maximum revenue? She can use the same cut length multiple times (Unbounded Knapsack style!).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: Rod length W=4, prices=[1,5,8,9] for lengths 1,2,3,4</div>
+      <div class="table-wrap">
+        <table style="margin:0;">
+          <thead><tr><th>Cut option</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <tr><td>4 (whole rod)</td><td>9</td></tr>
+            <tr><td>3+1</td><td>8+1=9</td></tr>
+            <tr><td>2+2</td><td><strong style="color:var(--green);">5+5=10 ← MAX!</strong></td></tr>
+            <tr><td>2+1+1</td><td>5+1+1=7</td></tr>
+            <tr><td>1+1+1+1</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Rod Cutting (Space Optimized)</div></div>
+      <pre><span class="kw">static int</span> <span class="fn">rodCutting</span>(<span class="tp">int</span>[] len, <span class="tp">int</span>[] price, <span class="tp">int</span> W) {
+    <span class="tp">int</span> n = len.length;
+    <span class="tp">int</span>[] dp = <span class="kw">new</span> <span class="tp">int</span>[W + <span class="num">1</span>];
+    
+    <span class="cmt">// Base case: handle first cut option</span>
+    <span class="kw">for</span> (<span class="tp">int</span> w = <span class="num">0</span>; w &lt;= W; w++) {
+        dp[w] = (w / len[<span class="num">0</span>]) * price[<span class="num">0</span>];
+    }
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> w = <span class="num">0</span>; w &lt;= W; w++) {
+            <span class="tp">int</span> notTake = dp[w];
+            <span class="tp">int</span> take = <span class="tp">Integer</span>.MIN_VALUE;
+            <span class="kw">if</span> (len[i] &lt;= w)
+                take = price[i] + dp[w - len[i]]; <span class="cmt">// UNBOUNDED: same index!</span>
+            dp[w] = <span class="cl">Math</span>.<span class="fn">max</span>(take, notTake);
+        }
+    }
+    <span class="kw">return</span> dp[W];
+}
+<span class="cmt">// Key: dp[w - len[i]] uses SAME row (not i-1) → unbounded (reuse cuts)</span></pre>
+    </div>
+  </section>
+
+  <!-- KNAPSACK -->
+  <section id="knapsack">
+    <h2>0/1 Knapsack</h2>
+    <div class="callout blue">
+      <div class="icon">🎒</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Packing a Backpack for a Trek</strong>
+        <p>You're packing for a 10km trek with a bag that holds maximum 15kg. Each item has a weight and a "value" (how useful it is). You can take each item AT MOST ONCE (0 = don't take, 1 = take). Maximize total value without exceeding weight limit. Classic 0/1 Knapsack!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: 4 items, W=7</div>
+      <div class="table-wrap">
+        <table style="margin:0;">
+          <thead><tr><th>Item</th><th>Weight</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Tent</td><td>3</td><td>4</td></tr>
+            <tr><td>Food</td><td>4</td><td>5</td></tr>
+            <tr><td>Water</td><td>2</td><td>3</td></tr>
+            <tr><td>Clothes</td><td>1</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--green);font-size:0.85rem;margin-top:8px;">Best: Tent(3,4) + Water(2,3) + Clothes(1,1) = weight 6, value 8 ✅</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — 0/1 Knapsack (Space Optimized)</div></div>
+      <pre><span class="kw">static int</span> <span class="fn">knapsack</span>(<span class="tp">int</span>[] weight, <span class="tp">int</span>[] value, <span class="tp">int</span> W) {
+    <span class="tp">int</span> n = weight.length;
+    <span class="tp">int</span>[] prev = <span class="kw">new</span> <span class="tp">int</span>[W + <span class="num">1</span>];
+    
+    <span class="cmt">// Base: for item 0, take it if it fits</span>
+    <span class="kw">for</span> (<span class="tp">int</span> w = weight[<span class="num">0</span>]; w &lt;= W; w++) {
+        prev[w] = value[<span class="num">0</span>];
+    }
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="cmt">// Traverse RIGHT TO LEFT for 0/1 (can't reuse same item)</span>
+        <span class="kw">for</span> (<span class="tp">int</span> w = W; w &gt;= <span class="num">0</span>; w--) {
+            <span class="tp">int</span> notTake = prev[w];
+            <span class="tp">int</span> take = <span class="tp">Integer</span>.MIN_VALUE;
+            <span class="kw">if</span> (weight[i] &lt;= w)
+                take = value[i] + prev[w - weight[i]];
+            prev[w] = <span class="cl">Math</span>.<span class="fn">max</span>(take, notTake);
+        }
+    }
+    <span class="kw">return</span> prev[W];
+}
+<span class="cmt">// KEY DIFFERENCE from Rod Cutting:
+// Traverse w from HIGH to LOW (right to left) for 0/1 knapsack!
+// This ensures each item is used AT MOST ONCE.
+// Rod cutting traverses LOW to HIGH (left to right) for unlimited reuse.</span></pre>
+    </div>
+  </section>
+
+  <!-- SUBSET SUM -->
+  <section id="subset-sum">
+    <h2>Subset Sum Problem</h2>
+    <div class="callout green">
+      <div class="icon">➕</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Can You Pay Exact Change?</strong>
+        <p>You have coins worth [2, 3, 7, 8, 10] rupees. Can you pay exactly 11 rupees? Yes: 3+8=11 or 8+3=11. Can you pay exactly 6? No combination works. Subset Sum answers these questions!</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Subset Sum (Space Optimized)</div></div>
+      <pre><span class="kw">static boolean</span> <span class="fn">subsetSum</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> target) {
+    <span class="tp">int</span> n = arr.length;
+    <span class="tp">boolean</span>[] prev = <span class="kw">new</span> <span class="tp">boolean</span>[target + <span class="num">1</span>];
+    prev[<span class="num">0</span>] = <span class="kw">true</span>;  <span class="cmt">// empty subset sums to 0 (always true)</span>
+    <span class="kw">if</span> (arr[<span class="num">0</span>] &lt;= target) prev[arr[<span class="num">0</span>]] = <span class="kw">true</span>;  <span class="cmt">// first item</span>
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="tp">boolean</span>[] curr = <span class="kw">new</span> <span class="tp">boolean</span>[target + <span class="num">1</span>];
+        curr[<span class="num">0</span>] = <span class="kw">true</span>;  <span class="cmt">// sum 0 always achievable (empty subset)</span>
+        
+        <span class="kw">for</span> (<span class="tp">int</span> t = <span class="num">1</span>; t &lt;= target; t++) {
+            <span class="tp">boolean</span> notTake = prev[t];
+            <span class="tp">boolean</span> take = arr[i] &lt;= t &amp;&amp; prev[t - arr[i]];
+            curr[t] = take || notTake;
+        }
+        prev = curr;
+    }
+    <span class="kw">return</span> prev[target];
+}
+<span class="cmt">// Example: arr=[3,34,4,12,5,2], target=9 → true (4+5 or 3+4+2)</span></pre>
+    </div>
+
+    <h3>DP Table Walkthrough: arr=[1,2,3], target=5</h3>
+    <div class="diagram">
+      <div class="diagram-title">dp[i][t] = can we form sum t using first i+1 items?</div>
+      <div class="table-wrap">
+        <table style="margin:0;font-family:'JetBrains Mono',monospace;font-size:0.78rem;">
+          <thead><tr><th>Item\Sum</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td>none</td><td style="color:var(--green);">T</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td></tr>
+            <tr><td>1</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td></tr>
+            <tr><td>1,2</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--red);">F</td><td style="color:var(--red);">F</td></tr>
+            <tr><td>1,2,3</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td><td style="color:var(--green);">T</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--green);font-size:0.8rem;margin-top:8px;">dp[2][5] = T → Yes! 1+1+3=5 or 2+3=5 ✅</p>
+    </div>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz</h4>
+      <p class="quiz-q">In 0/1 Knapsack, why do we traverse the weight array from HIGH to LOW (right to left) in the space-optimized version?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">To make it faster</button>
+        <button class="quiz-opt" data-correct="true">To prevent using the same item more than once</button>
+        <button class="quiz-opt" data-correct="false">Because the array is sorted</button>
+        <button class="quiz-opt" data-correct="false">No specific reason</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Right-to-left traversal ensures we only use each item once. If we went left-to-right, an item could be 'taken' multiple times (like unbounded knapsack)." data-wrong="Right-to-left prevents the same item from being included multiple times. Left-to-right would allow reusing items (that's unbounded knapsack)."></div>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">💻</div>
+      <div class="content">
+        <strong>Final DP Summary — What We Learned</strong>
+        <p>
+        📌 <strong>Fibonacci</strong> — Classic intro to memoization<br>
+        📌 <strong>LCS</strong> — 2D DP, string comparison<br>
+        📌 <strong>LPS</strong> — Reduce to LCS cleverly<br>
+        📌 <strong>LIS</strong> — 1D DP with nested loop<br>
+        📌 <strong>Rod Cutting</strong> — Unbounded Knapsack<br>
+        📌 <strong>0/1 Knapsack</strong> — Include/exclude each item once<br>
+        📌 <strong>Subset Sum</strong> — Boolean version of Knapsack
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Hashing &amp; Sets</div></a>
+    <a href="../index.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Back to Home</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>

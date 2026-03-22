@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heaps — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html">Trees</a>
+  <a href="../05 - Graphs/Graphs.html">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html" class="active">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">Heaps</div>
+    <a href="#intro"><span class="dot"></span>What is a Heap?</a>
+    <a href="#max-heap"><span class="dot"></span>Max-Heap</a>
+    <a href="#min-heap"><span class="dot"></span>Min-Heap</a>
+    <a href="#heap-sort-max"><span class="dot"></span>Heap Sort (Max)</span></a>
+    <a href="#heap-sort-min"><span class="dot"></span>Heap Sort (Min)</span></a>
+    <a href="#kary"><span class="dot"></span>K-ary Heap</a>
+    <a href="#binomial"><span class="dot"></span>Binomial Heap</a>
+    <a href="#winner-tree"><span class="dot"></span>Winner Tree</a>
+    <a href="#practice"><span class="dot"></span>Practice</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 6 — Advanced Data Structures</div>
+    <h1>Heaps &amp;<br><span>Priority Structures</span></h1>
+    <p>The data structure behind task schedulers, Dijkstra's algorithm, median finding, and sorting in O(N log N).</p>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h2>What is a Heap?</h2>
+    <div class="callout orange">
+      <div class="icon">🏥</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Hospital Triage System</strong>
+        <p>A heap is like a hospital's triage system. The most critical patient (max priority) is always at the front. When a new patient arrives, they're placed at the end and "bubbled up" to their correct priority position. When the top patient is treated, the next most critical takes over. This is a <strong>Priority Queue</strong> — and a heap is its perfect implementation!</p>
+      </div>
+    </div>
+
+    <h3>Heap = Complete Binary Tree + Heap Property</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Complete Binary Tree</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">All levels are completely filled <em>except possibly the last</em>, which is filled from left to right. This property allows efficient <strong>array representation</strong>.</p>
+        <div class="callout blue" style="margin-top:12px;margin-bottom:0;">
+          <div class="icon">📐</div>
+          <div class="content">
+            <strong>Array Representation Trick</strong>
+            <p>For node at index i:<br>
+            Left child = 2i + 1<br>
+            Right child = 2i + 2<br>
+            Parent = (i-1) / 2</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Two Types of Heaps</h4>
+        <div style="margin-top:8px;">
+          <div style="background:rgba(0,232,150,0.08);border:1px solid var(--green);border-radius:8px;padding:12px;margin-bottom:10px;">
+            <strong style="color:var(--green);">Max-Heap</strong>
+            <p style="color:var(--text2);font-size:0.85rem;margin-top:4px;">Parent ≥ both children. Root = MAXIMUM element. Used for descending sort.</p>
+          </div>
+          <div style="background:rgba(59,158,255,0.08);border:1px solid var(--blue);border-radius:8px;padding:12px;">
+            <strong style="color:var(--blue);">Min-Heap</strong>
+            <p style="color:var(--text2);font-size:0.85rem;margin-top:4px;">Parent ≤ both children. Root = MINIMUM element. Used for priority queues.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAX HEAP -->
+  <section id="max-heap">
+    <h2>Max-Heap</h2>
+    <div class="callout green">
+      <div class="icon">🏆</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Tournament Bracket</strong>
+        <p>In a Max-Heap, the champion (largest element) is always at the root. Every parent beats both their children. It's like a sports tournament where the winner of each match is the parent, and the overall champion sits at the top.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Max-Heap: Array [50, 30, 40, 20, 25, 35]</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);line-height:2;">
+            <pre style="background:transparent;padding:0;">
+          <span style="color:var(--cyan);">50</span>
+         /   \
+       <span style="color:var(--orange);">30</span>    <span style="color:var(--orange);">40</span>
+      /  \  /
+    <span style="color:var(--green);">20</span> <span style="color:var(--green);">25</span> <span style="color:var(--green);">35</span></pre>
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--text3);font-size:0.75rem;margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Array representation:</div>
+          <div class="node-row" style="flex-wrap:wrap;gap:0;">
+            <div style="text-align:center;"><div class="node-box">50</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 0</div></div>
+            <div style="width:2px;background:var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box orange">30</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 1</div></div>
+            <div style="width:2px;background:var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box orange">40</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 2</div></div>
+            <div style="width:2px;background:var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box green">20</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 3</div></div>
+            <div style="width:2px;background:var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box green">25</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 4</div></div>
+            <div style="width:2px;background:var(--border);"></div>
+            <div style="text-align:center;"><div class="node-box green">35</div><div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">idx 5</div></div>
+          </div>
+          <div style="margin-top:12px;font-size:0.8rem;color:var(--text2);">
+            <div>Node 0 (50): left=arr[1]=30, right=arr[2]=40</div>
+            <div>Node 1 (30): left=arr[3]=20, right=arr[4]=25</div>
+            <div>Node 2 (40): left=arr[5]=35</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Heapify — The Core Operation</h3>
+    <p>Heapify ensures that a subtree rooted at index i satisfies the heap property. If the parent is smaller than a child (in max-heap), we swap them and heapify down recursively.</p>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Max-Heap Heapify</div></div>
+      <pre><span class="cmt">// Heapify DOWN — fixes a subtree rooted at index i</span>
+<span class="kw">static void</span> <span class="fn">heapify</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> n, <span class="tp">int</span> i) {
+    <span class="tp">int</span> largest = i;       <span class="cmt">// assume root is largest</span>
+    <span class="tp">int</span> left    = <span class="num">2</span>*i + <span class="num">1</span>; <span class="cmt">// left child index</span>
+    <span class="tp">int</span> right   = <span class="num">2</span>*i + <span class="num">2</span>; <span class="cmt">// right child index</span>
+    
+    <span class="cmt">// Is left child larger than root?</span>
+    <span class="kw">if</span> (left &lt; n &amp;&amp; arr[left] &gt; arr[largest])
+        largest = left;
+    
+    <span class="cmt">// Is right child larger than current largest?</span>
+    <span class="kw">if</span> (right &lt; n &amp;&amp; arr[right] &gt; arr[largest])
+        largest = right;
+    
+    <span class="cmt">// If largest is not root, swap and heapify down</span>
+    <span class="kw">if</span> (largest != i) {
+        <span class="tp">int</span> temp = arr[i]; arr[i] = arr[largest]; arr[largest] = temp;
+        <span class="fn">heapify</span>(arr, n, largest);  <span class="cmt">// fix the affected subtree</span>
+    }
+}
+
+<span class="cmt">// Build heap from any array — O(N) not O(N log N)!</span>
+<span class="kw">static void</span> <span class="fn">buildMaxHeap</span>(<span class="tp">int</span>[] arr) {
+    <span class="tp">int</span> n = arr.length;
+    <span class="cmt">// Start from last non-leaf node and heapify each</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = n/<span class="num">2</span> - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {
+        <span class="fn">heapify</span>(arr, n, i);
+    }
+}
+<span class="cmt">// Why start at n/2-1? Nodes after that are all leaves — already heaps!</span></pre>
+    </div>
+  </section>
+
+  <!-- HEAP SORT MAX -->
+  <section id="heap-sort-max">
+    <h2>Heap Sort using Max-Heap</h2>
+    <div class="callout blue">
+      <div class="icon">🔢</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Repeatedly Finding the Tallest Person</strong>
+        <p>Heap sort works like lining up people by height using a tournament. Build the heap (find the champion = largest). Move champion to the end. Rebuild heap with remaining people. Repeat until sorted. At each step, the next tallest goes to the next position from the end.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Heap Sort Step-by-Step: [4, 10, 3, 5, 1]</div>
+      <div style="font-size:0.82rem;color:var(--text2);line-height:2.2;">
+        <div>Build Max-Heap: <span style="color:var(--cyan);">[10, 5, 3, 4, 1]</span></div>
+        <div>Step 1: Swap arr[0]=10 with arr[4]=1 → <span style="color:var(--text3);">[1, 5, 3, 4, </span><span style="color:var(--green);">10</span><span style="color:var(--text3);">]</span>. Heapify(size=4) → <span style="color:var(--cyan);">[5,4,3,1,</span><span style="color:var(--green);">10</span><span style="color:var(--cyan);">]</span></div>
+        <div>Step 2: Swap arr[0]=5 with arr[3]=1 → Heapify(size=3) → <span style="color:var(--cyan);">[4,1,3,</span><span style="color:var(--green);">5,10</span><span style="color:var(--cyan);">]</span></div>
+        <div>Step 3: Swap arr[0]=4 with arr[2]=3 → Heapify(size=2) → <span style="color:var(--cyan);">[3,1,</span><span style="color:var(--green);">4,5,10</span><span style="color:var(--cyan);">]</span></div>
+        <div>Step 4: Swap arr[0]=3 with arr[1]=1 → <span style="color:var(--cyan);">[1,</span><span style="color:var(--green);">3,4,5,10</span><span style="color:var(--cyan);">]</span></div>
+        <div>Final: <span style="color:var(--green);">[1, 3, 4, 5, 10]</span> ✅ Sorted Ascending!</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Heap Sort (Max-Heap → Ascending Order)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">heapSort</span>(<span class="tp">int</span>[] arr) {
+    <span class="tp">int</span> n = arr.length;
+    
+    <span class="cmt">// PHASE 1: Build Max-Heap — O(N)</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = n/<span class="num">2</span> - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {
+        <span class="fn">heapify</span>(arr, n, i);
+    }
+    
+    <span class="cmt">// PHASE 2: Extract max one by one — O(N log N)</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = n - <span class="num">1</span>; i &gt; <span class="num">0</span>; i--) {
+        <span class="cmt">// Swap max (root) with last element</span>
+        <span class="tp">int</span> temp = arr[<span class="num">0</span>]; arr[<span class="num">0</span>] = arr[i]; arr[i] = temp;
+        <span class="cmt">// Restore heap property (size reduced by 1)</span>
+        <span class="fn">heapify</span>(arr, i, <span class="num">0</span>);
+    }
+}
+
+<span class="kw">static void</span> <span class="fn">heapify</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> n, <span class="tp">int</span> i) {
+    <span class="tp">int</span> largest = i, l = <span class="num">2</span>*i+<span class="num">1</span>, r = <span class="num">2</span>*i+<span class="num">2</span>;
+    <span class="kw">if</span> (l &lt; n &amp;&amp; arr[l] &gt; arr[largest]) largest = l;
+    <span class="kw">if</span> (r &lt; n &amp;&amp; arr[r] &gt; arr[largest]) largest = r;
+    <span class="kw">if</span> (largest != i) {
+        <span class="tp">int</span> t = arr[i]; arr[i] = arr[largest]; arr[largest] = t;
+        <span class="fn">heapify</span>(arr, n, largest);
+    }
+}
+
+<span class="cmt">// Main</span>
+<span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+    <span class="tp">int</span>[] arr = {<span class="num">64</span>, <span class="num">34</span>, <span class="num">25</span>, <span class="num">12</span>, <span class="num">22</span>, <span class="num">11</span>, <span class="num">90</span>};
+    <span class="fn">heapSort</span>(arr);
+    <span class="kw">for</span> (<span class="tp">int</span> x : arr) System.out.<span class="fn">print</span>(x + <span class="str">" "</span>);
+    <span class="cmt">// Output: 11 12 22 25 34 64 90</span>
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Build Heap: O(N) | Sort: O(N log N)</span>
+      <span class="badge space">Space: O(1) — in-place!</span>
+    </div>
+  </section>
+
+  <!-- HEAP SORT MIN -->
+  <section id="heap-sort-min">
+    <h2>Heap Sort using Min-Heap</h2>
+    <div class="callout purple">
+      <div class="icon">🔽</div>
+      <div class="content">
+        <strong>Min-Heap gives Descending Order</strong>
+        <p>Using a Min-Heap for sort: the minimum is always at root. Extracting min repeatedly and placing at the end gives you the array in <em>descending order</em>. The only difference from Max-Heap sort: in heapify, compare for <code>&lt;</code> instead of <code>&gt;</code>.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Min-Heap Heapify (ONE change from Max)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">minHeapify</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> n, <span class="tp">int</span> i) {
+    <span class="tp">int</span> smallest = i;  <span class="cmt">// ← smallest instead of largest</span>
+    <span class="tp">int</span> l = <span class="num">2</span>*i+<span class="num">1</span>, r = <span class="num">2</span>*i+<span class="num">2</span>;
+    
+    <span class="kw">if</span> (l &lt; n &amp;&amp; arr[l] &lt; arr[smallest]) smallest = l; <span class="cmt">// ← &lt; instead of &gt;</span>
+    <span class="kw">if</span> (r &lt; n &amp;&amp; arr[r] &lt; arr[smallest]) smallest = r; <span class="cmt">// ← &lt; instead of &gt;</span>
+    
+    <span class="kw">if</span> (smallest != i) {
+        <span class="tp">int</span> t = arr[i]; arr[i] = arr[smallest]; arr[smallest] = t;
+        <span class="fn">minHeapify</span>(arr, n, smallest);
+    }
+}
+
+<span class="kw">static void</span> <span class="fn">heapSortDescending</span>(<span class="tp">int</span>[] arr) {
+    <span class="tp">int</span> n = arr.length;
+    <span class="kw">for</span> (<span class="tp">int</span> i = n/<span class="num">2</span>-<span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) <span class="fn">minHeapify</span>(arr, n, i);
+    <span class="kw">for</span> (<span class="tp">int</span> i = n-<span class="num">1</span>; i &gt; <span class="num">0</span>; i--) {
+        <span class="tp">int</span> t = arr[<span class="num">0</span>]; arr[<span class="num">0</span>] = arr[i]; arr[i] = t;
+        <span class="fn">minHeapify</span>(arr, i, <span class="num">0</span>);
+    }
+}
+<span class="cmt">// Input:  [5, 2, 8, 1, 9]
+// Output: [9, 8, 5, 2, 1]  — Descending order</span></pre>
+    </div>
+
+    <h3>Comparison: Max vs Min Heap Sort</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Max-Heap Sort</th><th>Min-Heap Sort</th></tr></thead>
+        <tbody>
+          <tr><td>Root element</td><td>Maximum</td><td>Minimum</td></tr>
+          <tr><td>Heapify condition</td><td>arr[child] &gt; arr[parent]</td><td>arr[child] &lt; arr[parent]</td></tr>
+          <tr><td>Sort result</td><td>Ascending ↑</td><td>Descending ↓</td></tr>
+          <tr><td>Time complexity</td><td>O(N log N)</td><td>O(N log N)</td></tr>
+          <tr><td>Space complexity</td><td>O(1)</td><td>O(1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- K-ARY HEAP -->
+  <section id="kary">
+    <h2>K-ary Heap</h2>
+    <div class="callout yellow">
+      <div class="icon">🌳</div>
+      <div class="content">
+        <strong>Generalization of Binary Heap</strong>
+        <p>A binary heap has 2 children per node. A K-ary heap has <strong>K children</strong> per node. More children → shorter tree height → fewer levels to traverse → <strong>faster insertions</strong> but slightly <strong>slower extract-max</strong> (more comparisons per level).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">3-ary Heap (K=3): Each node has 3 children</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+              <span style="color:var(--cyan);">90</span>
+          /    |    \
+        <span style="color:var(--orange);">80</span>    <span style="color:var(--orange);">70</span>    <span style="color:var(--orange);">60</span>
+      / | \
+    <span style="color:var(--green);">50</span> <span style="color:var(--green);">40</span> <span style="color:var(--green);">30</span>
+
+Index formula for K=3:
+  Children of node i: K*i+1, K*i+2, ..., K*i+K
+  Parent of node i: (i-1)/K</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — K-ary Heap Core Operations</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">kHeapify</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> n, <span class="tp">int</span> i, <span class="tp">int</span> k) {
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="tp">int</span> maxIdx = i;
+        <span class="cmt">// Check all K children</span>
+        <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">1</span>; j &lt;= k; j++) {
+            <span class="tp">int</span> child = k * i + j;
+            <span class="kw">if</span> (child &lt; n &amp;&amp; arr[child] &gt; arr[maxIdx]) {
+                maxIdx = child;
+            }
+        }
+        <span class="kw">if</span> (maxIdx == i) <span class="kw">break</span>; <span class="cmt">// already heap — stop</span>
+        <span class="tp">int</span> t = arr[i]; arr[i] = arr[maxIdx]; arr[maxIdx] = t;
+        i = maxIdx;
+    }
+}
+
+<span class="kw">static void</span> <span class="fn">insertKHeap</span>(<span class="tp">int</span>[] arr, <span class="tp">int</span> n, <span class="tp">int</span> k) {
+    <span class="cmt">// Bubble UP: compare with parent and swap if larger</span>
+    <span class="tp">int</span> i = n - <span class="num">1</span>;
+    <span class="kw">while</span> (i &gt; <span class="num">0</span>) {
+        <span class="tp">int</span> parent = (i - <span class="num">1</span>) / k;
+        <span class="kw">if</span> (arr[i] &gt; arr[parent]) {
+            <span class="tp">int</span> t = arr[i]; arr[i] = arr[parent]; arr[parent] = t;
+            i = parent;
+        } <span class="kw">else</span> <span class="kw">break</span>;
+    }
+}</pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Operation</th><th>Binary Heap (K=2)</th><th>K-ary Heap</th></tr></thead>
+        <tbody>
+          <tr><td>Build Heap</td><td>O(N)</td><td>O(N)</td></tr>
+          <tr><td>Insert</td><td>O(log₂ N)</td><td>O(log_K N)</td></tr>
+          <tr><td>Extract Max</td><td>O(log₂ N)</td><td>O(K · log_K N)</td></tr>
+          <tr><td>Height</td><td>O(log₂ N)</td><td>O(log_K N) — shorter!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BINOMIAL HEAP -->
+  <section id="binomial">
+    <h2>Binomial Heap</h2>
+    <div class="callout blue">
+      <div class="icon">🔗</div>
+      <div class="content">
+        <strong>Real-Life Analogy: A Collection of Sorted Teams</strong>
+        <p>A Binomial Heap is a collection of Binomial Trees, like having teams of size 1, 2, 4, 8, etc. (powers of 2). The key superpower: <strong>merging two heaps in O(log n)</strong>. Binary heaps take O(n) to merge. This makes Binomial Heaps perfect for priority queue operations when merging is frequent.</p>
+      </div>
+    </div>
+
+    <h3>Binomial Tree B_k</h3>
+    <div class="diagram">
+      <div class="diagram-title">Binomial Trees B₀, B₁, B₂, B₃</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.6;">
+B₀   B₁     B₂         B₃
+●    ●       ●          ●
+     |      /|         /|\
+     ●     ● ●        ● ● ●
+             |       /|   |
+             ●      ● ●   ●
+                      |
+                      ●
+
+B_k has 2^k nodes, root has k children.
+n=13 = 1101₂ → B₃ + B₂ + B₀</pre>
+    </div>
+
+    <h3>Key Properties</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Number of Trees for n Nodes</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">Count set bits in binary representation of n.<br>
+        n=7 (111₂) → 3 trees: B₀, B₁, B₂<br>
+        n=8 (1000₂) → 1 tree: B₃<br>
+        n=13 (1101₂) → 3 trees: B₀, B₂, B₃</p>
+      </div>
+      <div class="card">
+        <h4>Time Complexities</h4>
+        <div class="table-wrap" style="margin:0;">
+          <table style="margin:0;">
+            <thead><tr><th>Op</th><th>Binary Heap</th><th>Binomial</th></tr></thead>
+            <tbody>
+              <tr><td>Insert</td><td>O(log n)</td><td>O(1) amortized</td></tr>
+              <tr><td>Find Min</td><td>O(1)</td><td>O(log n)</td></tr>
+              <tr><td>Delete Min</td><td>O(log n)</td><td>O(log n)</td></tr>
+              <tr><td>Merge</td><td>O(n)</td><td><strong style="color:var(--green);">O(log n)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">🌟</div>
+      <div class="content">
+        <strong>When to use Binomial Heap?</strong>
+        <p>Use Binomial Heap when you need to frequently <strong>merge two priority queues</strong>. Example: merging job queues from two servers. The merge is O(log n) vs O(n) for standard heaps!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINNER TREE -->
+  <section id="winner-tree">
+    <h2>Winner Tree</h2>
+    <div class="callout orange">
+      <div class="icon">🏅</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Sports Tournament Bracket</strong>
+        <p>A Winner Tree is like a sports tournament. In each match (internal node), the winner moves up. The root is the overall champion (minimum/maximum). After the champion is removed, only the path from champion to root needs updating — making it efficient for repeated min/max extractions (like k-way merge).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Winner Tree for [3, 7, 1, 8, 5, 2] — finding minimum</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+Leaves (input):   3    7    1    8    5    2
+                   \  /      \  /      \  /
+Round 1:          min(3,7)=3  min(1,8)=1  min(5,2)=2
+                      \           |          /
+Round 2:            min(3,1)=1       min(1,2)=1
+                                  |
+                              WINNER = 1 (minimum)</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Winner Tree (Min-Finding)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">buildWinnerTree</span>(<span class="tp">int</span>[] tree, <span class="tp">int</span> k) {
+    <span class="cmt">// tree size = 2k-1, leaves at indices k-1 to 2k-2</span>
+    <span class="cmt">// Build from bottom up</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = k - <span class="num">2</span>; i &gt;= <span class="num">0</span>; i--) {
+        <span class="tp">int</span> left  = <span class="num">2</span>*i + <span class="num">1</span>;
+        <span class="tp">int</span> right = <span class="num">2</span>*i + <span class="num">2</span>;
+        tree[i] = (tree[left] &lt; tree[right]) ? tree[left] : tree[right];
+    }
+    <span class="cmt">// tree[0] = overall minimum (the winner)</span>
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+    <span class="tp">int</span> k = <span class="num">4</span>;  <span class="cmt">// 4 input elements</span>
+    <span class="tp">int</span>[] tree = <span class="kw">new</span> <span class="tp">int</span>[<span class="num">2</span>*k - <span class="num">1</span>];
+    <span class="cmt">// Fill leaves with input values</span>
+    tree[k-<span class="num">1</span>] = <span class="num">3</span>; tree[k] = <span class="num">7</span>; tree[k+<span class="num">1</span>] = <span class="num">1</span>; tree[k+<span class="num">2</span>] = <span class="num">5</span>;
+    <span class="fn">buildWinnerTree</span>(tree, k);
+    System.out.<span class="fn">println</span>(<span class="str">"Minimum: "</span> + tree[<span class="num">0</span>]);  <span class="cmt">// 1</span>
+}
+
+<span class="cmt">// Time: O(k) build, O(1) query, O(log k) update</span></pre>
+    </div>
+
+    <h3>Use Case: K-Way Merge</h3>
+    <p>Winner trees are perfect for merging K sorted arrays. Instead of comparing all K heads each time (O(K)), a winner tree gives the minimum in O(1) after O(K) build, with O(log K) updates — crucial for external merge sort used in databases!</p>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice">
+    <h2>Practice</h2>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 1</h4>
+      <p class="quiz-q">In a binary max-heap stored as an array, what is the parent index of node at index 7?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">4</button>
+        <button class="quiz-opt" data-correct="true">3</button>
+        <button class="quiz-opt" data-correct="false">6</button>
+        <button class="quiz-opt" data-correct="false">2</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Parent of node i = (i-1)/2 = (7-1)/2 = 6/2 = 3. ✅" data-wrong="Formula: parent of i = (i-1)/2 = (7-1)/2 = 3."></div>
+    </div>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz 2</h4>
+      <p class="quiz-q">What is the time complexity of building a heap from an unsorted array?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">O(N log N)</button>
+        <button class="quiz-opt" data-correct="true">O(N)</button>
+        <button class="quiz-opt" data-correct="false">O(N²)</button>
+        <button class="quiz-opt" data-correct="false">O(log N)</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Building a heap is O(N) because most nodes are at the bottom (leaves) and require minimal heapification. This is proven mathematically." data-wrong="It's O(N)! Even though heapify is O(log N), most nodes are leaves and need 0 work. The sum converges to O(N)."></div>
+    </div>
+
+    <div class="callout green">
+      <div class="icon">💻</div>
+      <div class="content">
+        <strong>Coding Challenges</strong>
+        <p>1. Find the k-th largest element in an array using a min-heap.<br>
+        2. Sort a nearly sorted array where each element is at most k positions away.<br>
+        3. Merge K sorted linked lists using a min-heap.<br>
+        4. Find the median from a data stream (use two heaps!).<br>
+        5. Implement a priority queue using a binary heap.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="../05 - Graphs/Graphs.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Graphs</div></a>
+    <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Hashing &amp; Sets</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>

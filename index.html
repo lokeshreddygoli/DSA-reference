@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Mastery — Advanced Java & Data Structures</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.hero {
+  min-height: calc(100vh - 53px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; left: 20%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,123,44,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  color: var(--cyan);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 6px 18px;
+  border-radius: 20px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  max-width: 700px;
+  margin-bottom: 20px;
+}
+.hero h1 .line2 { color: var(--cyan); }
+.hero p {
+  color: var(--text2);
+  font-size: 1.1rem;
+  max-width: 520px;
+  margin-bottom: 36px;
+}
+.hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 60px; }
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  box-shadow: var(--glow-blue);
+}
+.btn-primary:hover { background: var(--blue2); transform: translateY(-2px); }
+.btn-sec {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+.btn-sec:hover { border-color: var(--blue); color: var(--blue); }
+
+.stats {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 80px;
+}
+.stat { text-align: center; }
+.stat .num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--cyan);
+}
+.stat .lbl { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+  max-width: 1100px;
+  width: 100%;
+  padding: 0 24px;
+}
+.topic-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  text-decoration: none;
+  transition: all 0.25s;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tcolor), transparent);
+}
+.topic-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--tcolor);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+.topic-card .icon { font-size: 2rem; margin-bottom: 12px; }
+.topic-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.topic-card p { font-size: 0.82rem; color: var(--text2); line-height: 1.5; margin-bottom: 14px; }
+.topic-card .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.topic-card .chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(59,158,255,0.1);
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.section-header {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text3);
+  text-align: center;
+  margin: 60px 0 28px;
+}
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 2.5rem; }
+  .stats { gap: 24px; }
+  .stat .num { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="04 - Trees/Trees.html">Trees</a>
+  <a href="05 - Graphs/Graphs.html">Graphs</a>
+  <a href="06 - Heaps/Heaps.html">Heaps</a>
+  <a href="07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">PRACTICE KOSAM </div>
+  <h1>Master <span class="line2">Data Structures</span><br>& Algorithms</h1>
+  <p>A complete zero-to-hero guide. Every concept explained from scratch with real-life examples, working Java code, and practice problems.</p>
+  <div class="hero-btns">
+    <a href="01 - Java Basics/Java Basics.html" class="btn-primary">Start Learning →</a>
+    <a href="#topics" class="btn-sec">Browse Topics</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">30+</div><div class="lbl">Topics Covered</div></div>
+    <div class="stat"><div class="num">100+</div><div class="lbl">Code Examples</div></div>
+    <div class="stat"><div class="num">8</div><div class="lbl">Data Structures</div></div>
+    <div class="stat"><div class="num">20+</div><div class="lbl">Algorithms</div></div>
+  </div>
+</div>
+
+<div style="text-align:center;" id="topics">
+  <p class="section-header">📚 All Topics</p>
+</div>
+
+<div class="topic-grid" style="margin: 0 auto 80px;">
+
+  <a href="01 - Java Basics/Java Basics.html" class="topic-card" style="--tcolor: #3b9eff;">
+    <div class="icon">☕</div>
+    <h3>Java Basics & Data Types</h3>
+    <p>Variables, primitives, objects, arrays, control flow — everything you need to start coding in Java.</p>
+    <div class="meta">
+      <span class="chip">int, String, boolean</span>
+      <span class="chip">Arrays</span>
+      <span class="chip">Loops</span>
+    </div>
+  </a>
+
+  <a href="02 - Linked Lists/Linked Lists.html" class="topic-card" style="--tcolor: #00d4ff;">
+    <div class="icon">🔗</div>
+    <h3>Linked Lists</h3>
+    <p>Singly & Doubly Linked Lists. Loop Detection (Floyd's), Bitonic Sort, Even-Odd Segregation, Merge Sort.</p>
+    <div class="meta">
+      <span class="chip">Singly LL</span>
+      <span class="chip">Doubly LL</span>
+      <span class="chip">Floyd's Algo</span>
+    </div>
+  </a>
+
+  <a href="03 - Stacks and Queues/Stacks and Queues.html" class="topic-card" style="--tcolor: #ff7b2c;">
+    <div class="icon">📚</div>
+    <h3>Stacks & Queues</h3>
+    <p>Min Stack, Celebrity Problem, Tower of Hanoi, Stock Span, Priority Queue, Sliding Window Maximum.</p>
+    <div class="meta">
+      <span class="chip">Stack</span>
+      <span class="chip">Queue</span>
+      <span class="chip">Deque</span>
+    </div>
+  </a>
+
+  <a href="04 - Trees/Trees.html" class="topic-card" style="--tcolor: #00e896;">
+    <div class="icon">🌲</div>
+    <h3>Trees</h3>
+    <p>Binary Trees, BST, Recover BST, Tree Views (Left/Right/Top/Bottom), Vertical Order, Boundary Traversal.</p>
+    <div class="meta">
+      <span class="chip">BST</span>
+      <span class="chip">BFS/DFS</span>
+      <span class="chip">Views</span>
+    </div>
+  </a>
+
+  <a href="05 - Graphs/Graphs.html" class="topic-card" style="--tcolor: #b06aff;">
+    <div class="icon">🕸️</div>
+    <h3>Graphs</h3>
+    <p>BFS, DFS, Dial's Algorithm, Bellman-Ford shortest path, Topological Sort with Kahn's algorithm.</p>
+    <div class="meta">
+      <span class="chip">BFS</span>
+      <span class="chip">DFS</span>
+      <span class="chip">Dijkstra</span>
+      <span class="chip">Bellman-Ford</span>
+    </div>
+  </a>
+
+  <a href="06 - Heaps/Heaps.html" class="topic-card" style="--tcolor: #ffd447;">
+    <div class="icon">⛰️</div>
+    <h3>Heaps</h3>
+    <p>Max-Heap, Min-Heap, Heap Sort, K-ary Heap, Binomial Heap, Winner Tree — all with real examples.</p>
+    <div class="meta">
+      <span class="chip">Max Heap</span>
+      <span class="chip">Min Heap</span>
+      <span class="chip">K-ary</span>
+    </div>
+  </a>
+
+  <a href="07 - Hashing Sets and Maps/Hashing Sets and Maps.html" class="topic-card" style="--tcolor: #ff4d6a;">
+    <div class="icon">🗂️</div>
+    <h3>Hashing, Sets & Maps</h3>
+    <p>HashMap to TreeMap conversion, HashSet vs LinkedHashSet vs TreeSet, item distribution problem.</p>
+    <div class="meta">
+      <span class="chip">HashMap</span>
+      <span class="chip">TreeMap</span>
+      <span class="chip">Sets</span>
+    </div>
+  </a>
+
+  <a href="08 - Dynamic Programming/Dynamic Programming.html" class="topic-card" style="--tcolor: #00d4ff;">
+    <div class="icon">🧠</div>
+    <h3>Dynamic Programming</h3>
+    <p>Fibonacci, LCS, LPS, LIS, Rod Cutting, 0/1 Knapsack, Subset Sum — all 4 approaches explained.</p>
+    <div class="meta">
+      <span class="chip">Memoization</span>
+      <span class="chip">Tabulation</span>
+      <span class="chip">Knapsack</span>
+    </div>
+  </a>
+
+</div>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

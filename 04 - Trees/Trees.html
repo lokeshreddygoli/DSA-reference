@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trees — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html" class="active">Trees</a>
+  <a href="../05 - Graphs/Graphs.html">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">Trees</div>
+    <a href="#tree-intro"><span class="dot"></span>What is a Tree?</a>
+    <a href="#bst"><span class="dot"></span>Binary Search Tree</a>
+    <a href="#traversals"><span class="dot"></span>Tree Traversals</a>
+    <a href="#recover-bst"><span class="dot"></span>Recover BST</a>
+    <a href="#views"><span class="dot"></span>Tree Views</a>
+    <a href="#vertical"><span class="dot"></span>Vertical Order Traversal</a>
+    <a href="#boundary"><span class="dot"></span>Boundary Traversal</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 4 — Data Structures</div>
+    <h1>Binary <span>Trees</span></h1>
+    <p>Hierarchical data structures that power file systems, databases, compilers, and AI decision trees.</p>
+  </div>
+
+  <!-- INTRO -->
+  <section id="tree-intro">
+    <h2>What is a Tree?</h2>
+    <div class="callout orange">
+      <div class="icon">🌳</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Your Family Tree</strong>
+        <p>A family tree is the perfect analogy. Your grandparent is the <strong>root</strong>. Each person is a <strong>node</strong>. Each person can have children (<strong>child nodes</strong>). People with no children are <strong>leaves</strong>. The connection between parent and child is an <strong>edge</strong>.</p>
+      </div>
+    </div>
+
+    <h3>Tree Terminology</h3>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Key Terms</h4>
+        <div style="font-size:0.85rem;color:var(--text2);line-height:2.2;">
+          <div><strong style="color:var(--cyan);">Root</strong> — topmost node (no parent)</div>
+          <div><strong style="color:var(--cyan);">Node</strong> — each element in the tree</div>
+          <div><strong style="color:var(--cyan);">Leaf</strong> — node with no children</div>
+          <div><strong style="color:var(--cyan);">Height</strong> — longest path root to leaf</div>
+          <div><strong style="color:var(--cyan);">Depth</strong> — distance from root to node</div>
+          <div><strong style="color:var(--cyan);">Level</strong> — depth + 1</div>
+          <div><strong style="color:var(--cyan);">Subtree</strong> — a node + all its descendants</div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Binary Tree Visual</h4>
+        <div class="diagram" style="margin:0; background:transparent; border:none; padding:8px 0;">
+          <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;">
+         <span style="color:var(--cyan);">1</span>         ← Root (Level 1)
+        / \
+       <span style="color:var(--orange);">2</span>   <span style="color:var(--orange);">3</span>     ← Level 2
+      / \   \
+     <span style="color:var(--green);">4</span>   <span style="color:var(--green);">5</span>   <span style="color:var(--green);">6</span>  ← Leaves (Level 3)</pre>
+        </div>
+        <p style="color:var(--text3);font-size:0.75rem;margin-top:4px;">Height = 3, Total nodes = 6</p>
+      </div>
+    </div>
+
+    <h3>Tree Node in Java</h3>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java</div></div>
+      <pre><span class="kw">class</span> <span class="cl">TreeNode</span> {
+    <span class="tp">int</span>      data;   <span class="cmt">// value stored</span>
+    <span class="cl">TreeNode</span> left;   <span class="cmt">// pointer to left child</span>
+    <span class="cl">TreeNode</span> right;  <span class="cmt">// pointer to right child</span>
+    
+    <span class="cl">TreeNode</span>(<span class="tp">int</span> data) {
+        <span class="kw">this</span>.data  = data;
+        <span class="kw">this</span>.left  = <span class="kw">null</span>;
+        <span class="kw">this</span>.right = <span class="kw">null</span>;
+    }
+}
+
+<span class="cmt">// Building the tree manually:</span>
+<span class="cmt">//       1</span>
+<span class="cmt">//      / \</span>
+<span class="cmt">//     2   3</span>
+<span class="cl">TreeNode</span> root  = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="num">1</span>);
+root.left       = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="num">2</span>);
+root.right      = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="num">3</span>);
+root.left.left  = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="num">4</span>);
+root.left.right = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="num">5</span>);</pre>
+    </div>
+  </section>
+
+  <!-- BST -->
+  <section id="bst">
+    <h2>Binary Search Tree (BST)</h2>
+    <div class="callout blue">
+      <div class="icon">📖</div>
+      <div class="content">
+        <strong>Real-Life Analogy: A Dictionary</strong>
+        <p>In a dictionary, you know: everything to the LEFT of a word comes alphabetically before it, everything to the RIGHT comes after. A BST works exactly like this — left subtree values &lt; root value &lt; right subtree values. This makes searching extremely fast!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">BST Property: Left &lt; Root &lt; Right</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+           <span style="color:var(--cyan);">50</span>           ← root
+          /  \
+        <span style="color:var(--orange);">30</span>    <span style="color:var(--green);">70</span>
+       /  \  /  \
+     <span style="color:var(--orange);">20</span>  <span style="color:var(--orange);">40</span> <span style="color:var(--green);">60</span>  <span style="color:var(--green);">80</span>
+
+All left values (20,30,40) &lt; 50 &lt; All right values (60,70,80) ✅</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — BST Insert & Search</div></div>
+      <pre><span class="kw">class</span> <span class="cl">BST</span> {
+    <span class="cl">TreeNode</span> root = <span class="kw">null</span>;
+    
+    <span class="cmt">// Insert a value into BST</span>
+    <span class="cl">TreeNode</span> <span class="fn">insert</span>(<span class="cl">TreeNode</span> node, <span class="tp">int</span> val) {
+        <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return new</span> <span class="cl">TreeNode</span>(val);
+        
+        <span class="kw">if</span> (val &lt; node.data)
+            node.left = <span class="fn">insert</span>(node.left, val);  <span class="cmt">// go left</span>
+        <span class="kw">else if</span> (val &gt; node.data)
+            node.right = <span class="fn">insert</span>(node.right, val); <span class="cmt">// go right</span>
+        <span class="cmt">// if equal, no duplicates in BST</span>
+        <span class="kw">return</span> node;
+    }
+    
+    <span class="cmt">// Search in BST — O(log N) average</span>
+    <span class="tp">boolean</span> <span class="fn">search</span>(<span class="cl">TreeNode</span> node, <span class="tp">int</span> val) {
+        <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return false</span>;
+        <span class="kw">if</span> (node.data == val) <span class="kw">return true</span>;
+        <span class="kw">if</span> (val &lt; node.data) <span class="kw">return</span> <span class="fn">search</span>(node.left, val);
+        <span class="kw">return</span> <span class="fn">search</span>(node.right, val);
+    }
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Search/Insert: O(log N) average, O(N) worst</span>
+      <span class="badge space">Space: O(N)</span>
+    </div>
+  </section>
+
+  <!-- TRAVERSALS -->
+  <section id="traversals">
+    <h2>Tree Traversals</h2>
+    <div class="callout green">
+      <div class="icon">🗺️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Exploring a Building</strong>
+        <p>Three ways to explore rooms: 
+        <strong>Inorder</strong> = left room → current room → right room (gives alphabetical order in BST). 
+        <strong>Preorder</strong> = current room → left → right (useful for copying a tree). 
+        <strong>Postorder</strong> = left → right → current (useful for deleting a tree).</p>
+      </div>
+    </div>
+
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="inorder-tab">Inorder (L-Root-R)</button>
+        <button class="tab-btn" data-tab="preorder-tab">Preorder (Root-L-R)</button>
+        <button class="tab-btn" data-tab="postorder-tab">Postorder (L-R-Root)</button>
+        <button class="tab-btn" data-tab="levelorder-tab">Level Order (BFS)</button>
+      </div>
+      <div id="inorder-tab" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Inorder (Left → Root → Right)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">inorder</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="fn">inorder</span>(root.left);          <span class="cmt">// go left first</span>
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>); <span class="cmt">// visit root</span>
+    <span class="fn">inorder</span>(root.right);         <span class="cmt">// go right last</span>
+}
+<span class="cmt">// For BST: inorder gives SORTED output!
+// Tree:  4, 2, 5, 1, 3  → Output: 1 2 3 4 5</span></pre>
+        </div>
+      </div>
+      <div id="preorder-tab" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Preorder (Root → Left → Right)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">preorder</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>); <span class="cmt">// visit root FIRST</span>
+    <span class="fn">preorder</span>(root.left);
+    <span class="fn">preorder</span>(root.right);
+}
+<span class="cmt">// Used for: copying a tree, prefix expressions
+// Output: 1 2 4 5 3</span></pre>
+        </div>
+      </div>
+      <div id="postorder-tab" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Postorder (Left → Right → Root)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">postorder</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="fn">postorder</span>(root.left);
+    <span class="fn">postorder</span>(root.right);
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>); <span class="cmt">// visit root LAST</span>
+}
+<span class="cmt">// Used for: deleting a tree, postfix expressions
+// Output: 4 5 2 3 1</span></pre>
+        </div>
+      </div>
+      <div id="levelorder-tab" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Level Order (BFS with Queue)</div></div>
+          <pre><span class="kw">static void</span> <span class="fn">levelOrder</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="cl">Queue</span>&lt;<span class="cl">TreeNode</span>&gt; q = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    q.<span class="fn">add</span>(root);
+    
+    <span class="kw">while</span> (!q.<span class="fn">isEmpty</span>()) {
+        <span class="cl">TreeNode</span> curr = q.<span class="fn">poll</span>();
+        System.out.<span class="fn">print</span>(curr.data + <span class="str">" "</span>);
+        <span class="kw">if</span> (curr.left  != <span class="kw">null</span>) q.<span class="fn">add</span>(curr.left);
+        <span class="kw">if</span> (curr.right != <span class="kw">null</span>) q.<span class="fn">add</span>(curr.right);
+    }
+}
+<span class="cmt">// Output: 1 2 3 4 5 (level by level)
+// Uses Queue for FIFO — explores breadth first!</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOVER BST -->
+  <section id="recover-bst">
+    <h2>Recover the BST</h2>
+    <div class="callout orange">
+      <div class="icon">🔧</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Fixing a Misfiled Document</strong>
+        <p>Imagine a perfectly organized filing cabinet where someone accidentally swapped two files. When you scan through the files in order, you find exactly 1 or 2 places where the order is violated. That's exactly where the swapped files are!</p>
+      </div>
+    </div>
+
+    <h3>Key Insight</h3>
+    <p>Inorder traversal of a BST gives a <strong>sorted sequence</strong>. If two nodes are swapped, the sorted order breaks at 1 or 2 places. Find those violations → swap back.</p>
+
+    <div class="diagram">
+      <div class="diagram-title">Example: Nodes 3 and 8 were swapped</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div style="color:var(--red);font-size:0.8rem;margin-bottom:6px;">Broken BST (8 and 3 swapped)</div>
+          <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+       <span style="color:var(--cyan);">10</span>
+      /  \
+    <span style="color:var(--red);">8</span>    <span style="color:var(--orange);">15</span>
+   / \
+ <span style="color:var(--red);">3</span>   <span style="color:var(--green);">7</span>
+          </pre>
+          <div style="color:var(--text2);font-size:0.8rem;">Inorder: 3, <span style="color:var(--red);">8</span>, 7, 10, 15 ❌</div>
+          <div style="color:var(--text3);font-size:0.78rem;">8 > 7 violation detected</div>
+        </div>
+        <div>
+          <div style="color:var(--green);font-size:0.8rem;margin-bottom:6px;">Fixed BST</div>
+          <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+       <span style="color:var(--cyan);">10</span>
+      /  \
+    <span style="color:var(--green);">3</span>    <span style="color:var(--orange);">15</span>
+   / \
+ <span style="color:var(--green);">8</span>   <span style="color:var(--green);">7</span>
+          </pre>
+          <div style="color:var(--text2);font-size:0.8rem;">Inorder: 3, 7, 8, 10, 15 ✅</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Recover BST</div></div>
+      <pre><span class="kw">static</span> <span class="cl">TreeNode</span> first, last, middle, prev;
+
+<span class="kw">static void</span> <span class="fn">inorderCheck</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    
+    <span class="fn">inorderCheck</span>(root.left);
+    
+    <span class="cmt">// Check if current node violates BST property</span>
+    <span class="kw">if</span> (prev != <span class="kw">null</span> &amp;&amp; root.data &lt; prev.data) {
+        <span class="kw">if</span> (first == <span class="kw">null</span>) {
+            first  = prev;   <span class="cmt">// first misplaced node</span>
+            middle = root;   <span class="cmt">// might be the swap partner</span>
+        } <span class="kw">else</span> {
+            last = root;     <span class="cmt">// confirmed second misplaced node</span>
+        }
+    }
+    prev = root;  <span class="cmt">// track previously visited node</span>
+    
+    <span class="fn">inorderCheck</span>(root.right);
+}
+
+<span class="kw">static void</span> <span class="fn">recoverBST</span>(<span class="cl">TreeNode</span> root) {
+    prev = <span class="kw">new</span> <span class="cl">TreeNode</span>(<span class="tp">Integer</span>.MIN_VALUE);
+    <span class="fn">inorderCheck</span>(root);
+    
+    <span class="kw">if</span> (first != <span class="kw">null</span> &amp;&amp; last != <span class="kw">null</span>) {
+        <span class="cmt">// Non-adjacent swap: swap first and last</span>
+        <span class="tp">int</span> temp = first.data; first.data = last.data; last.data = temp;
+    } <span class="kw">else if</span> (first != <span class="kw">null</span> &amp;&amp; middle != <span class="kw">null</span>) {
+        <span class="cmt">// Adjacent swap: swap first and middle</span>
+        <span class="tp">int</span> temp = first.data; first.data = middle.data; middle.data = temp;
+    }
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(H) — recursion stack</span>
+    </div>
+  </section>
+
+  <!-- TREE VIEWS -->
+  <section id="views">
+    <h2>Views of a Tree</h2>
+    <div class="callout blue">
+      <div class="icon">👁️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Taking Photos of a Building</strong>
+        <p>Imagine photographing a building from different angles: from the left side you see some floors, from the right you see others, from above you see the top, from below you see the bottom. Tree views work exactly the same way!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Reference Tree for All Views</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text2);background:transparent;padding:0;line-height:2;">
+            <span style="color:var(--cyan);">1</span>
+           / \
+          <span style="color:var(--orange);">2</span>   <span style="color:var(--orange);">3</span>
+         / \   \
+        <span style="color:var(--green);">4</span>   <span style="color:var(--green);">5</span>   <span style="color:var(--green);">6</span>
+           /
+          <span style="color:var(--purple);">7</span></pre>
+      <div style="font-size:0.8rem;color:var(--text2);margin-top:8px;">
+        <div>Left View:   1, 2, 4, 7</div>
+        <div>Right View:  1, 3, 6, 7</div>
+        <div>Top View:    4, 2, 1, 3, 6</div>
+        <div>Bottom View: 4, 7, 5, 3, 6</div>
+      </div>
+    </div>
+
+    <h3>1. Left View</h3>
+    <p>The first node visible at each level when viewed from the left = the <strong>first node at each level</strong>.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Left View (DFS)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">leftView</span>(<span class="cl">TreeNode</span> root, <span class="cl">List</span>&lt;<span class="tp">Integer</span>&gt; result, <span class="tp">int</span> level) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="cmt">// If this is the FIRST node at this level</span>
+    <span class="kw">if</span> (level == result.<span class="fn">size</span>()) result.<span class="fn">add</span>(root.data);
+    <span class="fn">leftView</span>(root.left,  result, level + <span class="num">1</span>);  <span class="cmt">// left first!</span>
+    <span class="fn">leftView</span>(root.right, result, level + <span class="num">1</span>);
+}
+<span class="cmt">// Key: visit left child first — ensures leftmost node added at each level</span></pre>
+    </div>
+
+    <h3>2. Right View</h3>
+    <p>The first node visible at each level when viewed from the right = <strong>last node at each level</strong>.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Right View (DFS)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">rightView</span>(<span class="cl">TreeNode</span> root, <span class="cl">List</span>&lt;<span class="tp">Integer</span>&gt; result, <span class="tp">int</span> level) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="kw">if</span> (level == result.<span class="fn">size</span>()) result.<span class="fn">add</span>(root.data);
+    <span class="fn">rightView</span>(root.right, result, level + <span class="num">1</span>); <span class="cmt">// right first!</span>
+    <span class="fn">rightView</span>(root.left,  result, level + <span class="num">1</span>);
+}
+<span class="cmt">// Key: visit RIGHT child first — ensures rightmost node added at each level</span></pre>
+    </div>
+
+    <h3>3. Top View</h3>
+    <p>Nodes visible when the tree is viewed from directly above. Use <strong>Horizontal Distance (HD)</strong>: root=0, left child=HD-1, right child=HD+1. First node encountered at each HD (using BFS) forms the top view.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Top View (BFS + Map)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">topView</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="cl">TreeMap</span>&lt;<span class="tp">Integer</span>, <span class="tp">Integer</span>&gt; map = <span class="kw">new</span> <span class="cl">TreeMap</span>&lt;&gt;(); <span class="cmt">// sorted by HD</span>
+    <span class="cl">Queue</span>&lt;<span class="tp">int</span>[]&gt; q = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    q.<span class="fn">add</span>(<span class="kw">new</span> <span class="tp">int</span>[]{root.data, <span class="num">0</span>}); <span class="cmt">// [nodeData, HD]</span>
+    
+    <span class="cl">Map</span>&lt;<span class="tp">Integer</span>, <span class="cl">TreeNode</span>&gt; nodeMap = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+    nodeMap.<span class="fn">put</span>(<span class="num">0</span>, root);
+    <span class="cl">Queue</span>&lt;<span class="tp">int</span>[]&gt; bfsQ = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    bfsQ.<span class="fn">add</span>(<span class="kw">new</span> <span class="tp">int</span>[]{<span class="num">0</span>, <span class="num">0</span>}); <span class="cmt">// [HD, nodeRef]</span>
+    
+    <span class="cl">Queue</span>&lt;<span class="tp">int</span>[]&gt; fullQ = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    fullQ.<span class="fn">add</span>(<span class="kw">new</span> <span class="tp">int</span>[]{root.hashCode(), <span class="num">0</span>});
+    
+    <span class="cmt">// Cleaner approach using Pair class:</span>
+    <span class="cl">Queue</span>&lt;<span class="cl">Pair</span>&gt; queue = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+    queue.<span class="fn">add</span>(<span class="kw">new</span> <span class="cl">Pair</span>(root, <span class="num">0</span>));
+    
+    <span class="kw">while</span> (!queue.<span class="fn">isEmpty</span>()) {
+        <span class="cl">Pair</span> curr = queue.<span class="fn">poll</span>();
+        <span class="tp">int</span> hd = curr.hd;
+        <span class="cmt">// Only store FIRST node at each HD (top view)</span>
+        <span class="kw">if</span> (!map.<span class="fn">containsKey</span>(hd)) map.<span class="fn">put</span>(hd, curr.node.data);
+        <span class="kw">if</span> (curr.node.left  != <span class="kw">null</span>) queue.<span class="fn">add</span>(<span class="kw">new</span> <span class="cl">Pair</span>(curr.node.left,  hd - <span class="num">1</span>));
+        <span class="kw">if</span> (curr.node.right != <span class="kw">null</span>) queue.<span class="fn">add</span>(<span class="kw">new</span> <span class="cl">Pair</span>(curr.node.right, hd + <span class="num">1</span>));
+    }
+    <span class="kw">for</span> (<span class="tp">int</span> val : map.<span class="fn">values</span>()) System.out.<span class="fn">print</span>(val + <span class="str">" "</span>);
+}
+<span class="cmt">// TreeMap keeps HDs sorted left-to-right automatically!</span></pre>
+    </div>
+
+    <h3>4. Bottom View</h3>
+    <p>Same as Top View, but keep the <strong>LAST</strong> node at each HD instead of the first.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Bottom View</div></div>
+      <pre><span class="cmt">// Only ONE line different from Top View!</span>
+<span class="cmt">// Replace: if (!map.containsKey(hd))</span>
+<span class="cmt">// With:    (always update → overwrites with latest)</span>
+map.<span class="fn">put</span>(hd, curr.node.data); <span class="cmt">// no containsKey check — always overwrite</span>
+<span class="cmt">// BFS ensures later nodes (deeper) overwrite earlier ones at same HD</span></pre>
+    </div>
+  </section>
+
+  <!-- VERTICAL ORDER -->
+  <section id="vertical">
+    <h2>Vertical Order Traversal</h2>
+    <div class="callout purple">
+      <div class="icon">📐</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Reading a Newspaper Column by Column</strong>
+        <p>Vertical order traversal reads the tree column by column, from leftmost column to rightmost. Each "column" is defined by horizontal distance from root. Within a column, nodes are listed top to bottom in level order.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Vertical Order Traversal</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">verticalOrder</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="cl">HashMap</span>&lt;<span class="tp">Integer</span>, <span class="cl">ArrayList</span>&lt;<span class="tp">Integer</span>&gt;&gt; map = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+    <span class="cl">Queue</span>&lt;<span class="cl">int</span>[]&gt; q = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;(); <span class="cmt">// stores [nodeValue, HD]</span>
+    <span class="cmt">// Actually use a pair/node — simplified here:</span>
+    <span class="tp">int</span> mn = <span class="num">0</span>, mx = <span class="num">0</span>, hd = <span class="num">0</span>;
+    
+    <span class="cmt">// BFS: For each node, track its HD</span>
+    <span class="kw">while</span> (!q.<span class="fn">isEmpty</span>()) {
+        <span class="cmt">// poll node and its hd</span>
+        <span class="cmt">// add to map at that hd</span>
+        map.<span class="fn">putIfAbsent</span>(hd, <span class="kw">new</span> <span class="cl">ArrayList</span>&lt;&gt;());
+        map.<span class="fn">get</span>(hd).<span class="fn">add</span>(curr.data);
+        <span class="cmt">// push left child with hd-1</span>
+        <span class="cmt">// push right child with hd+1</span>
+        mn = <span class="cl">Math</span>.<span class="fn">min</span>(mn, hd);
+        mx = <span class="cl">Math</span>.<span class="fn">max</span>(mx, hd);
+    }
+    <span class="cmt">// Print from leftmost HD to rightmost HD</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = mn; i &lt;= mx; i++) {
+        <span class="kw">for</span> (<span class="tp">int</span> val : map.<span class="fn">get</span>(i)) System.out.<span class="fn">print</span>(val + <span class="str">" "</span>);
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- BOUNDARY TRAVERSAL -->
+  <section id="boundary">
+    <h2>Boundary Traversal</h2>
+    <div class="callout yellow">
+      <div class="icon">🏗️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Walking Around a Building</strong>
+        <p>Boundary traversal is like walking around the perimeter of a building anti-clockwise: start at the main entrance (root), walk down the left side, across the bottom (leaves), then up the right side back to root. Three parts: left boundary + leaves + right boundary (reversed).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Boundary traversal of the tree (Anti-clockwise)</div>
+      <pre style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text2);background:transparent;padding:0;line-height:1.8;">
+            <span style="color:var(--cyan);">1</span>   ← Root (always included)
+           / \
+          <span style="color:var(--orange);">2</span>   <span style="color:var(--purple);">3</span>   ← 2=Left boundary, 3=Right boundary
+         / \   \
+        <span style="color:var(--green);">4</span>   <span style="color:var(--green);">5</span>   <span style="color:var(--green);">6</span>  ← Leaves
+
+Output: 1 → 2 → 4 → 5 → 6 → 3</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Boundary Traversal</div></div>
+      <pre><span class="kw">static boolean</span> <span class="fn">isLeaf</span>(<span class="cl">TreeNode</span> n) {
+    <span class="kw">return</span> n.left == <span class="kw">null</span> &amp;&amp; n.right == <span class="kw">null</span>;
+}
+
+<span class="cmt">// Print left boundary (top to bottom, excluding leaf)</span>
+<span class="kw">static void</span> <span class="fn">leftBoundary</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span> || <span class="fn">isLeaf</span>(root)) <span class="kw">return</span>;
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>);
+    <span class="kw">if</span> (root.left != <span class="kw">null</span>) <span class="fn">leftBoundary</span>(root.left);
+    <span class="kw">else</span>                     <span class="fn">leftBoundary</span>(root.right);
+}
+
+<span class="cmt">// Print all leaves (left to right)</span>
+<span class="kw">static void</span> <span class="fn">leaves</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="fn">leaves</span>(root.left);
+    <span class="kw">if</span> (<span class="fn">isLeaf</span>(root)) System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>);
+    <span class="fn">leaves</span>(root.right);
+}
+
+<span class="cmt">// Print right boundary (bottom to top, excluding leaf)</span>
+<span class="kw">static void</span> <span class="fn">rightBoundary</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span> || <span class="fn">isLeaf</span>(root)) <span class="kw">return</span>;
+    <span class="kw">if</span> (root.right != <span class="kw">null</span>) <span class="fn">rightBoundary</span>(root.right);
+    <span class="kw">else</span>                      <span class="fn">rightBoundary</span>(root.left);
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>); <span class="cmt">// print AFTER recursion = reverse order</span>
+}
+
+<span class="cmt">// Main boundary function</span>
+<span class="kw">static void</span> <span class="fn">boundary</span>(<span class="cl">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span>;
+    System.out.<span class="fn">print</span>(root.data + <span class="str">" "</span>);  <span class="cmt">// root</span>
+    <span class="fn">leftBoundary</span>(root.left);              <span class="cmt">// left boundary</span>
+    <span class="fn">leaves</span>(root.left);                    <span class="cmt">// left subtree leaves</span>
+    <span class="fn">leaves</span>(root.right);                   <span class="cmt">// right subtree leaves</span>
+    <span class="fn">rightBoundary</span>(root.right);            <span class="cmt">// right boundary (reversed)</span>
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(H)</span>
+    </div>
+
+    <div class="quiz-box">
+      <h4>🧠 Quiz</h4>
+      <p class="quiz-q">In a BST, which traversal gives a sorted output?</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-correct="false">Preorder</button>
+        <button class="quiz-opt" data-correct="true">Inorder</button>
+        <button class="quiz-opt" data-correct="false">Postorder</button>
+        <button class="quiz-opt" data-correct="false">Level Order</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Inorder (Left → Root → Right) of a BST always produces a sorted sequence! This is the key BST property." data-wrong="Inorder traversal (Left → Root → Right) of a BST produces sorted output. Try it with a BST and see!"></div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="../03 - Stacks and Queues/Stacks and Queues.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Stacks &amp; Queues</div></a>
+    <a href="../05 - Graphs/Graphs.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Graphs</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks & Queues — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="../index.html" class="logo">⬡ DSA Mastery</a>
+  <a href="../01 - Java Basics/Java Basics.html">Java Basics</a>
+  <a href="../02 - Linked Lists/Linked Lists.html">Linked Lists</a>
+  <a href="../03 - Stacks and Queues/Stacks and Queues.html" class="active">Stack/Queue</a>
+  <a href="../04 - Trees/Trees.html">Trees</a>
+  <a href="../05 - Graphs/Graphs.html">Graphs</a>
+  <a href="../06 - Heaps/Heaps.html">Heaps</a>
+  <a href="../07 - Hashing Sets and Maps/Hashing Sets and Maps.html">Hashing</a>
+  <a href="../08 - Dynamic Programming/Dynamic Programming.html">DP</a>
+</nav>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="label">Stacks</div>
+    <a href="#stack-intro"><span class="dot"></span>What is a Stack?</a>
+    <a href="#stack-impl"><span class="dot"></span>Stack Implementation</a>
+    <a href="#min-stack"><span class="dot"></span>Min Stack</a>
+    <a href="#celebrity"><span class="dot"></span>Celebrity Problem</a>
+    <a href="#tower-hanoi"><span class="dot"></span>Tower of Hanoi</a>
+    <a href="#stock-span"><span class="dot"></span>Stock Span Problem</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="label">Queues</div>
+    <a href="#queue-intro"><span class="dot"></span>What is a Queue?</a>
+    <a href="#priority-queue"><span class="dot"></span>Priority Queue (DLL)</a>
+    <a href="#sort-queue"><span class="dot"></span>Sort Without Extra Space</a>
+    <a href="#stack-perm"><span class="dot"></span>Stack Permutations</a>
+    <a href="#sliding-window"><span class="dot"></span>Maximum Sliding Window</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="page-header">
+    <div class="tag">Chapter 3 — Data Structures</div>
+    <h1>Stacks &amp;<br><span>Queues</span></h1>
+    <p>Two fundamental structures that power undo features, browser history, task scheduling, and much more.</p>
+  </div>
+
+  <!-- STACK INTRO -->
+  <section id="stack-intro">
+    <h2>What is a Stack?</h2>
+    <div class="callout orange">
+      <div class="icon">🍽️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Stack of Plates</strong>
+        <p>Imagine a stack of plates in a cafeteria. You can only put a plate on TOP, and only take a plate from the TOP. You can't grab a plate from the middle. This is the <strong>LIFO principle — Last In, First Out</strong>.</p>
+      </div>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Real-World Uses</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">
+          🔙 <strong>Undo/Redo</strong> in text editors (Ctrl+Z)<br>
+          🌐 <strong>Browser back button</strong> (history stack)<br>
+          📞 <strong>Function call stack</strong> in programs<br>
+          🧮 <strong>Expression evaluation</strong> (calculators)<br>
+          🔄 <strong>DFS</strong> in graph traversal
+        </p>
+      </div>
+      <div class="card">
+        <h4>Stack Operations</h4>
+        <div class="table-wrap">
+          <table style="margin:0;">
+            <thead><tr><th>Operation</th><th>Complexity</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>push(x)</code></td><td>O(1)</td><td>Add x to top</td></tr>
+              <tr><td><code>pop()</code></td><td>O(1)</td><td>Remove &amp; return top</td></tr>
+              <tr><td><code>peek()</code></td><td>O(1)</td><td>Return top (no remove)</td></tr>
+              <tr><td><code>isEmpty()</code></td><td>O(1)</td><td>Check if empty</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK IMPLEMENTATION -->
+  <section id="stack-impl">
+    <h2>Stack Implementation in Java</h2>
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="java-stack">Built-in Stack</button>
+        <button class="tab-btn" data-tab="custom-stack">Custom Stack</button>
+      </div>
+      <div id="java-stack" class="tab-pane active">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Built-in Stack</div></div>
+          <pre><span class="kw">import</span> java.util.Stack;
+
+<span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; st = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();
+
+st.<span class="fn">push</span>(<span class="num">10</span>);  <span class="cmt">// Stack: [10]</span>
+st.<span class="fn">push</span>(<span class="num">20</span>);  <span class="cmt">// Stack: [10, 20]</span>
+st.<span class="fn">push</span>(<span class="num">30</span>);  <span class="cmt">// Stack: [10, 20, 30]</span>
+
+System.out.<span class="fn">println</span>(st.<span class="fn">peek</span>());   <span class="cmt">// 30 (top)</span>
+System.out.<span class="fn">println</span>(st.<span class="fn">pop</span>());    <span class="cmt">// 30 removed, returns 30</span>
+System.out.<span class="fn">println</span>(st.<span class="fn">peek</span>());   <span class="cmt">// 20 (new top)</span>
+System.out.<span class="fn">println</span>(st.<span class="fn">isEmpty</span>()); <span class="cmt">// false</span>
+System.out.<span class="fn">println</span>(st.<span class="fn">size</span>());    <span class="cmt">// 2</span></pre>
+        </div>
+      </div>
+      <div id="custom-stack" class="tab-pane">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Stack from Scratch (using array)</div></div>
+          <pre><span class="kw">class</span> <span class="cl">MyStack</span> {
+    <span class="tp">int</span>[] arr;
+    <span class="tp">int</span>  top = -<span class="num">1</span>;  <span class="cmt">// -1 means empty</span>
+    
+    <span class="cl">MyStack</span>(<span class="tp">int</span> capacity) {
+        arr = <span class="kw">new</span> <span class="tp">int</span>[capacity];
+    }
+    
+    <span class="kw">void</span> <span class="fn">push</span>(<span class="tp">int</span> val) {
+        <span class="kw">if</span> (top == arr.length - <span class="num">1</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Stack overflow!"</span>);
+            <span class="kw">return</span>;
+        }
+        arr[++top] = val;  <span class="cmt">// increment top, then assign</span>
+    }
+    
+    <span class="tp">int</span> <span class="fn">pop</span>() {
+        <span class="kw">if</span> (<span class="fn">isEmpty</span>()) <span class="kw">return</span> -<span class="num">1</span>;
+        <span class="kw">return</span> arr[top--];  <span class="cmt">// return top, then decrement</span>
+    }
+    
+    <span class="tp">int</span> <span class="fn">peek</span>() {
+        <span class="kw">if</span> (<span class="fn">isEmpty</span>()) <span class="kw">return</span> -<span class="num">1</span>;
+        <span class="kw">return</span> arr[top];
+    }
+    
+    <span class="tp">boolean</span> <span class="fn">isEmpty</span>() { <span class="kw">return</span> top == -<span class="num">1</span>; }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIN STACK -->
+  <section id="min-stack">
+    <h2>Min Stack</h2>
+    <div class="callout blue">
+      <div class="icon">📊</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Keeping Track of Personal Best</strong>
+        <p>Imagine you're tracking your personal best score while playing a game. Every time you push a new score, you also keep a record of the lowest score seen SO FAR. When you pop a score, your "personal best record" updates automatically. This is the Min Stack!</p>
+      </div>
+    </div>
+
+    <h3>The Challenge</h3>
+    <p>A regular stack gives you the <em>top</em> in O(1). But <code>getMin()</code> normally needs O(n) scanning. Can we get min in O(1)?</p>
+
+    <h3>Approach 1: Two Stacks</h3>
+    <p>Keep a parallel <code>min_stack</code> that always holds the minimum seen so far.</p>
+
+    <div class="diagram">
+      <div class="diagram-title">Push 5, 3, 7, 2, 8</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div style="color:var(--text3);font-size:0.75rem;margin-bottom:8px;">MAIN STACK (org_st)</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="node-box" style="opacity:0.6;">8</div>
+            <div class="node-box orange">2</div>
+            <div class="node-box">7</div>
+            <div class="node-box">3</div>
+            <div class="node-box">5</div>
+          </div>
+          <div style="color:var(--text3);font-size:0.7rem;margin-top:4px;">← top is 8</div>
+        </div>
+        <div>
+          <div style="color:var(--text3);font-size:0.75rem;margin-bottom:8px;">MIN STACK (min_st)</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="node-box green">2</div>
+            <div class="node-box green">2</div>
+            <div class="node-box green">3</div>
+            <div class="node-box green">3</div>
+            <div class="node-box green">5</div>
+          </div>
+          <div style="color:var(--green);font-size:0.7rem;margin-top:4px;">← min is always top = 2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Min Stack (Two Stacks Approach)</div></div>
+      <pre><span class="kw">import</span> java.util.*;
+
+<span class="kw">class</span> <span class="cl">MinStack</span> {
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; org = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();  <span class="cmt">// main stack</span>
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; min = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();  <span class="cmt">// min tracker</span>
+    
+    <span class="kw">void</span> <span class="fn">push</span>(<span class="tp">int</span> val) {
+        org.<span class="fn">push</span>(val);
+        <span class="kw">if</span> (min.<span class="fn">isEmpty</span>() || val &lt;= min.<span class="fn">peek</span>()) {
+            min.<span class="fn">push</span>(val);  <span class="cmt">// push to min stack if new min</span>
+        }
+    }
+    
+    <span class="kw">int</span> <span class="fn">pop</span>() {
+        <span class="kw">if</span> (org.<span class="fn">isEmpty</span>()) <span class="kw">return</span> -<span class="num">1</span>;
+        <span class="tp">int</span> top = org.<span class="fn">pop</span>();
+        <span class="kw">if</span> (top == min.<span class="fn">peek</span>()) min.<span class="fn">pop</span>(); <span class="cmt">// remove from min too</span>
+        <span class="kw">return</span> top;
+    }
+    
+    <span class="kw">int</span> <span class="fn">getMin</span>() {
+        <span class="kw">return</span> min.<span class="fn">isEmpty</span>() ? -<span class="num">1</span> : min.<span class="fn">peek</span>(); <span class="cmt">// O(1)!</span>
+    }
+    
+    <span class="kw">int</span> <span class="fn">peek</span>() {
+        <span class="kw">return</span> org.<span class="fn">isEmpty</span>() ? -<span class="num">1</span> : org.<span class="fn">peek</span>();
+    }
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">All ops: O(1)</span>
+      <span class="badge space">Space: O(N)</span>
+    </div>
+  </section>
+
+  <!-- CELEBRITY PROBLEM -->
+  <section id="celebrity">
+    <h2>The Celebrity Problem</h2>
+    <div class="callout purple">
+      <div class="icon">🌟</div>
+      <div class="content">
+        <strong>Real-Life Analogy: The Famous Person at a Party</strong>
+        <p>At a party, a celebrity is someone who: (1) Everyone else knows them, (2) They don't know anyone else. You're given a matrix where <code>mat[i][j]=1</code> means person i knows person j. Find the celebrity using minimum questions!</p>
+      </div>
+    </div>
+
+    <h3>Stack-Based Solution</h3>
+    <p>The key insight: if A knows B → A cannot be celebrity. If A doesn't know B → B cannot be celebrity. Every comparison eliminates one candidate!</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Push everyone onto stack</strong><p>All n people are potential celebrities initially.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Pop two at a time, eliminate one</strong><p>If A knows B → pop A (not celebrity). Else → pop B. Push winner back.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Verify the final candidate</strong><p>After elimination, one person remains. Verify: everyone knows them AND they know no one.</p></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Celebrity Problem (Stack)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">findCelebrity</span>(<span class="tp">int</span> n, <span class="tp">int</span>[][] mat) {
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; stack = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();
+    
+    <span class="cmt">// Push everyone</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++) stack.<span class="fn">push</span>(i);
+    
+    <span class="cmt">// Eliminate candidates</span>
+    <span class="kw">while</span> (stack.<span class="fn">size</span>() &gt; <span class="num">1</span>) {
+        <span class="tp">int</span> a = stack.<span class="fn">pop</span>();
+        <span class="tp">int</span> b = stack.<span class="fn">pop</span>();
+        <span class="kw">if</span> (mat[a][b] == <span class="num">1</span>) {
+            stack.<span class="fn">push</span>(b);  <span class="cmt">// a knows b → a is out</span>
+        } <span class="kw">else</span> {
+            stack.<span class="fn">push</span>(a);  <span class="cmt">// a doesn't know b → b is out</span>
+        }
+    }
+    
+    <span class="tp">int</span> candidate = stack.<span class="fn">pop</span>();
+    
+    <span class="cmt">// Verify the candidate</span>
+    <span class="tp">boolean</span> isCelebrity = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (i != candidate) {
+            <span class="cmt">// Everyone must know candidate</span>
+            <span class="cmt">// Candidate must not know anyone</span>
+            <span class="kw">if</span> (mat[i][candidate] == <span class="num">0</span> || mat[candidate][i] == <span class="num">1</span>) {
+                isCelebrity = <span class="kw">false</span>;
+                <span class="kw">break</span>;
+            }
+        }
+    }
+    System.out.<span class="fn">println</span>(isCelebrity ? <span class="str">"Celebrity: "</span> + candidate : <span class="str">"No celebrity"</span>);
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(N)</span>
+    </div>
+  </section>
+
+  <!-- TOWER OF HANOI -->
+  <section id="tower-hanoi">
+    <h2>Tower of Hanoi</h2>
+    <div class="callout yellow">
+      <div class="icon">🗼</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Moving Offices</strong>
+        <p>You're moving office furniture from building A to building C using a temporary storage B. The rules: carry only ONE item at a time, and NEVER put a larger item on a smaller one. The Tower of Hanoi is this exact puzzle!</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">3 Disks: Source(S) → Destination(D) via Auxiliary(A)</div>
+      <div style="font-size:0.82rem;color:var(--text2);line-height:2;">
+        <div>Move disk <span style="color:var(--cyan);">1</span>: S → D</div>
+        <div>Move disk <span style="color:var(--orange);">2</span>: S → A</div>
+        <div>Move disk <span style="color:var(--cyan);">1</span>: D → A</div>
+        <div>Move disk <span style="color:var(--green);">3</span>: S → D</div>
+        <div>Move disk <span style="color:var(--cyan);">1</span>: A → S</div>
+        <div>Move disk <span style="color:var(--orange);">2</span>: A → D</div>
+        <div>Move disk <span style="color:var(--cyan);">1</span>: S → D</div>
+        <div style="color:var(--green);">Total: 7 moves = 2³ - 1 ✅</div>
+      </div>
+    </div>
+
+    <h3>Recursive Solution (Most Elegant)</h3>
+    <p>The recursive insight: to move n disks from S to D using A:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Move top (n-1) disks from S to A</strong><p>Using D as auxiliary.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Move the largest disk from S to D</strong><p>This is the simple direct move.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Move (n-1) disks from A to D</strong><p>Using S as auxiliary.</p></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Tower of Hanoi (Recursion)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">hanoi</span>(<span class="tp">int</span> n, <span class="tp">char</span> src, <span class="tp">char</span> dest, <span class="tp">char</span> aux) {
+    <span class="kw">if</span> (n == <span class="num">1</span>) {  <span class="cmt">// base case: just move the disk</span>
+        System.out.<span class="fn">println</span>(<span class="str">"Move disk 1 from "</span> + src + <span class="str">" to "</span> + dest);
+        <span class="kw">return</span>;
+    }
+    <span class="cmt">// Step 1: Move n-1 disks from src to aux (using dest)</span>
+    <span class="fn">hanoi</span>(n - <span class="num">1</span>, src, aux, dest);
+    
+    <span class="cmt">// Step 2: Move the largest disk from src to dest</span>
+    System.out.<span class="fn">println</span>(<span class="str">"Move disk "</span> + n + <span class="str">" from "</span> + src + <span class="str">" to "</span> + dest);
+    
+    <span class="cmt">// Step 3: Move n-1 disks from aux to dest (using src)</span>
+    <span class="fn">hanoi</span>(n - <span class="num">1</span>, aux, dest, src);
+}
+<span class="cmt">// Call: hanoi(3, 'S', 'D', 'A');</span>
+<span class="cmt">// Total moves = 2^n - 1</span></pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(2^N)</span>
+      <span class="badge space">Space: O(N) — recursion stack</span>
+    </div>
+  </section>
+
+  <!-- STOCK SPAN -->
+  <section id="stock-span">
+    <h2>Stock Span Problem</h2>
+    <div class="callout orange">
+      <div class="icon">📈</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Stock Trading</strong>
+        <p>The span of a stock on day i = number of consecutive days BEFORE day i where the price was ≤ today's price. Like: how many days in a row was today's stock price the highest? Traders use this to find momentum.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Prices: [100, 80, 60, 70, 60, 75, 85]</div>
+      <div class="table-wrap">
+        <table style="margin:0;">
+          <thead><tr><th>Day</th><th>Price</th><th>Span</th><th>Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>100</td><td>1</td><td>No previous days with price ≤ 100 (well, just day itself)</td></tr>
+            <tr><td>2</td><td>80</td><td>1</td><td>Day 1 (100) &gt; 80, so span = 1</td></tr>
+            <tr><td>3</td><td>60</td><td>1</td><td>Day 2 (80) &gt; 60, so span = 1</td></tr>
+            <tr><td>4</td><td>70</td><td>2</td><td>Day 3 (60) ≤ 70, Day 2 (80) &gt; 70 → span = 2</td></tr>
+            <tr><td>5</td><td>60</td><td>1</td><td>Day 4 (70) &gt; 60, span = 1</td></tr>
+            <tr><td>6</td><td>75</td><td>4</td><td>Days 5,4,3 ≤ 75, Day 2 (80) &gt; 75 → span = 4</td></tr>
+            <tr><td>7</td><td>85</td><td>6</td><td>Days 6,5,4,3,2 ≤ 85, Day 1 (100) &gt; 85 → span = 6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Stock Span (Stack)</div></div>
+      <pre><span class="kw">static void</span> <span class="fn">stockSpan</span>(<span class="tp">int</span>[] price, <span class="tp">int</span> n, <span class="tp">int</span>[] span) {
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; st = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();
+    st.<span class="fn">push</span>(<span class="num">0</span>);    <span class="cmt">// push index 0</span>
+    span[<span class="num">0</span>] = <span class="num">1</span>;   <span class="cmt">// first day span always 1</span>
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">1</span>; i &lt; n; i++) {
+        <span class="cmt">// Pop all days with price ≤ current price</span>
+        <span class="kw">while</span> (!st.<span class="fn">isEmpty</span>() &amp;&amp; price[st.<span class="fn">peek</span>()] &lt;= price[i]) {
+            st.<span class="fn">pop</span>();
+        }
+        <span class="cmt">// If stack empty: all previous days ≤ today → span = i+1</span>
+        <span class="cmt">// Else: span = distance from current to top of stack</span>
+        span[i] = st.<span class="fn">isEmpty</span>() ? (i + <span class="num">1</span>) : (i - st.<span class="fn">peek</span>());
+        st.<span class="fn">push</span>(i);  <span class="cmt">// push today's index</span>
+    }
+}
+<span class="cmt">// Each index pushed ONCE and popped ONCE → O(N) total!</span></pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(N)</span>
+    </div>
+  </section>
+
+  <!-- QUEUE INTRO -->
+  <section id="queue-intro">
+    <h2>What is a Queue?</h2>
+    <div class="callout green">
+      <div class="icon">🎟️</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Movie Theatre Queue</strong>
+        <p>In a queue for movie tickets, the first person who arrived gets served first. New people join at the BACK, served from the FRONT. This is <strong>FIFO — First In, First Out</strong>. Nobody cuts the line!</p>
+      </div>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Real-World Uses</h4>
+        <p style="color:var(--text2);font-size:0.88rem;">
+          🖨️ <strong>Printer queue</strong> — first print job first<br>
+          🌐 <strong>BFS traversal</strong> in graphs/trees<br>
+          🔄 <strong>CPU task scheduling</strong><br>
+          📦 <strong>Order processing</strong> systems<br>
+          📡 <strong>Network packet handling</strong>
+        </p>
+      </div>
+      <div class="card">
+        <h4>Queue in Java</h4>
+        <div class="code-block" style="margin:8px 0 0;">
+          <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">java</div></div>
+          <pre><span class="kw">import</span> java.util.*;
+<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; q = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+q.<span class="fn">add</span>(<span class="num">10</span>);     <span class="cmt">// enqueue</span>
+q.<span class="fn">add</span>(<span class="num">20</span>);
+q.<span class="fn">poll</span>();    <span class="cmt">// dequeue → 10</span>
+q.<span class="fn">peek</span>();    <span class="cmt">// front → 20</span>
+q.<span class="fn">isEmpty</span>();  <span class="cmt">// false</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIORITY QUEUE DLL -->
+  <section id="priority-queue">
+    <h2>Priority Queue using Doubly Linked List</h2>
+    <div class="callout blue">
+      <div class="icon">🏥</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Hospital Emergency Room</strong>
+        <p>In an ER, patients are served by PRIORITY (severity), not arrival order. A broken leg (priority 3) waits while a heart attack (priority 1) is seen immediately. A priority queue is exactly this — always serve the highest priority element first.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Priority Queue with DLL</div></div>
+      <pre><span class="kw">class</span> <span class="cl">PQNode</span> {
+    <span class="tp">int</span> data, priority;
+    <span class="cl">PQNode</span> next, prev;
+    <span class="cl">PQNode</span>(<span class="tp">int</span> d, <span class="tp">int</span> p) { data=d; priority=p; next=prev=<span class="kw">null</span>; }
+}
+
+<span class="kw">class</span> <span class="cl">PriorityQueueDLL</span> {
+    <span class="cl">PQNode</span> front = <span class="kw">null</span>, rear = <span class="kw">null</span>;
+    
+    <span class="kw">void</span> <span class="fn">insert</span>(<span class="tp">int</span> data, <span class="tp">int</span> priority) {
+        <span class="cl">PQNode</span> newNode = <span class="kw">new</span> <span class="cl">PQNode</span>(data, priority);
+        
+        <span class="kw">if</span> (front == <span class="kw">null</span>) {
+            front = rear = newNode;
+            <span class="kw">return</span>;
+        }
+        <span class="cmt">// Higher priority (smaller number) goes first</span>
+        <span class="kw">if</span> (priority &lt; front.priority) {
+            newNode.next = front;
+            front.prev = newNode;
+            front = newNode;
+            <span class="kw">return</span>;
+        }
+        <span class="cmt">// Find correct position (sorted by priority)</span>
+        <span class="cl">PQNode</span> curr = front;
+        <span class="kw">while</span> (curr.next != <span class="kw">null</span> &amp;&amp; curr.next.priority &lt;= priority) {
+            curr = curr.next;
+        }
+        <span class="kw">if</span> (curr.next == <span class="kw">null</span>) {    <span class="cmt">// insert at end</span>
+            curr.next = newNode; newNode.prev = curr; rear = newNode;
+        } <span class="kw">else</span> {                      <span class="cmt">// insert in middle</span>
+            newNode.next = curr.next;
+            newNode.prev = curr;
+            curr.next.prev = newNode;
+            curr.next = newNode;
+        }
+    }
+    
+    <span class="kw">void</span> <span class="fn">display</span>() {
+        <span class="cl">PQNode</span> curr = front;
+        <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Data:"</span> + curr.data + <span class="str">" Priority:"</span> + curr.priority);
+            curr = curr.next;
+        }
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- SLIDING WINDOW -->
+  <section id="sliding-window">
+    <h2>Maximum Sliding Window</h2>
+    <div class="callout orange">
+      <div class="icon">🪟</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Looking Through a Moving Window</strong>
+        <p>Imagine looking through a window of fixed width as you move along a street. At each position, you want to know the tallest building visible. As the window moves right, one building exits and one new one enters. A <strong>Deque</strong> helps track the maximum efficiently.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Array: [1, 3, -1, -3, 5, 3, 6, 7], k=3</div>
+      <div class="table-wrap">
+        <table style="margin:0;">
+          <thead><tr><th>Window</th><th>Elements</th><th>Max</th></tr></thead>
+          <tbody>
+            <tr><td>[0..2]</td><td>1, 3, -1</td><td><span style="color:var(--green);">3</span></td></tr>
+            <tr><td>[1..3]</td><td>3, -1, -3</td><td><span style="color:var(--green);">3</span></td></tr>
+            <tr><td>[2..4]</td><td>-1, -3, 5</td><td><span style="color:var(--green);">5</span></td></tr>
+            <tr><td>[3..5]</td><td>-3, 5, 3</td><td><span style="color:var(--green);">5</span></td></tr>
+            <tr><td>[4..6]</td><td>5, 3, 6</td><td><span style="color:var(--green);">6</span></td></tr>
+            <tr><td>[5..7]</td><td>3, 6, 7</td><td><span style="color:var(--green);">7</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>Key Insight: Use a Deque (monotonic decreasing)</h3>
+    <p>Keep a deque that stores <strong>indices</strong> in decreasing order of their values. The front always holds the max of the current window.</p>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Sliding Window Maximum (Deque)</div></div>
+      <pre><span class="kw">static int</span>[] <span class="fn">maxSlidingWindow</span>(<span class="tp">int</span>[] nums, <span class="tp">int</span> k) {
+    <span class="tp">int</span> n = nums.length;
+    <span class="tp">int</span>[] result = <span class="kw">new</span> <span class="tp">int</span>[n - k + <span class="num">1</span>];
+    <span class="cl">Deque</span>&lt;<span class="tp">Integer</span>&gt; dq = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();  <span class="cmt">// stores indices</span>
+    
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="cmt">// 1. Remove indices outside current window</span>
+        <span class="kw">while</span> (!dq.<span class="fn">isEmpty</span>() &amp;&amp; dq.<span class="fn">peek</span>() &lt; i - k + <span class="num">1</span>) {
+            dq.<span class="fn">poll</span>();   <span class="cmt">// remove from front</span>
+        }
+        <span class="cmt">// 2. Remove smaller elements from back (maintain decreasing order)</span>
+        <span class="kw">while</span> (!dq.<span class="fn">isEmpty</span>() &amp;&amp; nums[i] &gt;= nums[dq.<span class="fn">peekLast</span>()]) {
+            dq.<span class="fn">pollLast</span>(); <span class="cmt">// remove from back</span>
+        }
+        <span class="cmt">// 3. Add current index</span>
+        dq.<span class="fn">offer</span>(i);
+        
+        <span class="cmt">// 4. When window is fully formed, record the max</span>
+        <span class="kw">if</span> (i &gt;= k - <span class="num">1</span>) {
+            result[i - k + <span class="num">1</span>] = nums[dq.<span class="fn">peek</span>()]; <span class="cmt">// front = max</span>
+        }
+    }
+    <span class="kw">return</span> result;
+}
+<span class="cmt">// Why O(N)? Each element is added and removed from deque at most once!</span></pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(K)</span>
+    </div>
+  </section>
+
+  <!-- SORT WITHOUT EXTRA SPACE -->
+  <section id="sort-queue">
+    <h2>Sort Queue Without Extra Space</h2>
+    <p>Sort a queue using only the queue's own operations — no extra arrays or data structures allowed.</p>
+
+    <h3>Algorithm: Selection Sort on Queue</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Find minimum in unsorted range</strong><p>Rotate through queue to find minimum, track its index.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Move minimum to end</strong><p>Rotate queue, skip the min element, then add min at end.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Reduce unsorted range</strong><p>After each iteration, the last i elements are sorted. Repeat n times.</p></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Queue Sort</div></div>
+      <pre><span class="kw">static int</span> <span class="fn">findMinIndex</span>(<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; q, <span class="tp">int</span> limit) {
+    <span class="tp">int</span> minVal = <span class="tp">Integer</span>.MAX_VALUE, minIdx = -<span class="num">1</span>;
+    <span class="tp">int</span> n = q.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="tp">int</span> curr = q.<span class="fn">poll</span>();
+        <span class="kw">if</span> (curr &lt;= minVal &amp;&amp; i &lt; limit) { minIdx = i; minVal = curr; }
+        q.<span class="fn">add</span>(curr);
+    }
+    <span class="kw">return</span> minIdx;
+}
+
+<span class="kw">static void</span> <span class="fn">moveMinToEnd</span>(<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; q, <span class="tp">int</span> minIdx) {
+    <span class="tp">int</span> minVal = <span class="num">0</span>, n = q.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+        <span class="tp">int</span> curr = q.<span class="fn">poll</span>();
+        <span class="kw">if</span> (i != minIdx) q.<span class="fn">add</span>(curr);
+        <span class="kw">else</span> minVal = curr;
+    }
+    q.<span class="fn">add</span>(minVal);
+}
+
+<span class="kw">static void</span> <span class="fn">sortQueue</span>(<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; q) {
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; q.<span class="fn">size</span>(); i++) {
+        <span class="tp">int</span> minIdx = <span class="fn">findMinIndex</span>(q, q.<span class="fn">size</span>() - i);
+        <span class="fn">moveMinToEnd</span>(q, minIdx);
+    }
+}</pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N²)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+  </section>
+
+  <!-- STACK PERMUTATIONS -->
+  <section id="stack-perm">
+    <h2>Stack Permutations</h2>
+    <div class="callout purple">
+      <div class="icon">🔀</div>
+      <div class="content">
+        <strong>Real-Life Analogy: Warehouse Loading</strong>
+        <p>Items come in on a conveyor (input queue). You have a single-slot elevator (stack). Items go out on a shipping dock (output queue). Can the output in the desired order be achieved using only this elevator?</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><div class="lang">Java — Stack Permutation Check</div></div>
+      <pre><span class="kw">static boolean</span> <span class="fn">checkPermutation</span>(<span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; input, <span class="cl">Queue</span>&lt;<span class="tp">Integer</span>&gt; output) {
+    <span class="cl">Stack</span>&lt;<span class="tp">Integer</span>&gt; st = <span class="kw">new</span> <span class="cl">Stack</span>&lt;&gt;();
+    
+    <span class="kw">while</span> (!input.<span class="fn">isEmpty</span>()) {
+        <span class="tp">int</span> elem = input.<span class="fn">poll</span>();
+        
+        <span class="kw">if</span> (elem == output.<span class="fn">peek</span>()) {   <span class="cmt">// matches output directly</span>
+            output.<span class="fn">poll</span>();
+            <span class="cmt">// Keep popping stack while top matches output</span>
+            <span class="kw">while</span> (!st.<span class="fn">isEmpty</span>() &amp;&amp; st.<span class="fn">peek</span>() == output.<span class="fn">peek</span>()) {
+                st.<span class="fn">pop</span>(); output.<span class="fn">poll</span>();
+            }
+        } <span class="kw">else</span> {
+            st.<span class="fn">push</span>(elem);  <span class="cmt">// hold in stack for later</span>
+        }
+    }
+    <span class="kw">return</span> input.<span class="fn">isEmpty</span>() &amp;&amp; st.<span class="fn">isEmpty</span>();
+}
+<span class="cmt">// If stack still has elements, the permutation wasn't achievable.</span></pre>
+    </div>
+    <div class="complexity">
+      <span class="badge time">Time: O(N)</span>
+      <span class="badge space">Space: O(N)</span>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <div class="quiz-box">
+    <h4>🧠 Quiz</h4>
+    <p class="quiz-q">Which data structure is used in BFS (Breadth First Search)?</p>
+    <div class="quiz-options">
+      <button class="quiz-opt" data-correct="false">Stack</button>
+      <button class="quiz-opt" data-correct="true">Queue</button>
+      <button class="quiz-opt" data-correct="false">Priority Queue</button>
+      <button class="quiz-opt" data-correct="false">Deque</button>
+    </div>
+    <div class="quiz-feedback" data-correct="BFS uses a Queue (FIFO) to explore nodes level by level." data-wrong="BFS uses a Queue! DFS uses a Stack. Remember: BFS=Queue, DFS=Stack."></div>
+  </div>
+
+  <div class="page-nav">
+    <a href="../02 - Linked Lists/Linked Lists.html" class="prev"><div class="nav-dir">prev</div><div class="nav-title">Linked Lists</div></a>
+    <a href="../04 - Trees/Trees.html" class="next"><div class="nav-dir">next</div><div class="nav-title">Trees</div></a>
+  </div>
+</main>
+</div>
+<script src="../assets/script.js"></script>
+</body>
+</html>
